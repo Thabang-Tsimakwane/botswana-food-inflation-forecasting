@@ -1,0 +1,7 @@
+.venv/
+.mplconfig/
+__pycache__/
+*.pyc
+tmp/
+models/*.pt
+models/*.joblib
