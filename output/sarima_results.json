@@ -1,0 +1,7 @@
+{
+  "selected_model": "index_sarima",
+  "protocol": "Seven non-overlapping January-December forecast years; no target crosses its origin.",
+  "mean_rmse": 2.3593145999461553,
+  "median_rmse": 1.0555137516007262,
+  "worst_rmse": 7.992675462685927
+}

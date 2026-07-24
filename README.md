@@ -1,6 +1,4 @@
-# Botswana Food-Inflation Forecasting
 
-Leakage-safe Phase 1 submission for the IndabaX Botswana 2026 hackathon. It forecasts Botswana's monthly food-price inflation (FAO item 23014) for January-December 2024 using exactly two required approaches: Index SARIMA as the single classical model and a compact LSTM as the single deep-learning model. The retained external predictor is an archived World Bank Pink Sheet snapshot updated 4 December 2023, with food and fertilizer observations through November 2023.
 
 ## Method
 
@@ -19,25 +17,20 @@ $env:MPLBACKEND='Agg'
 $env:MPLCONFIGDIR="$PWD\tmp\matplotlib"
 .venv\Scripts\python run_pipeline.py
 .venv\Scripts\python evaluate_improvements.py
-.venv\Scripts\python generate_word_reports.py
 .venv\Scripts\python -m pytest
 ```
 
-`run_pipeline.py` trains and compares only Index SARIMA and LSTM; it writes their audit forecasts but never overwrites the leaderboard file. `evaluate_improvements.py` runs the seven-year SARIMA audit and reproduces the selected submission forecast. No model average is submitted. `generate_word_reports.py` creates the rubric-aligned Word documents under `output/documents/`. The raw inputs live in `data/raw/`; no 2024 macro values are used.
+`run_pipeline.py` trains and compares only Index SARIMA and LSTM; it writes their audit forecasts but never overwrites the leaderboard file. `evaluate_improvements.py` runs the seven-year SARIMA audit and reproduces the selected submission forecast. No model average is submitted. The raw inputs live in `data/raw/`; no 2024 macro values are used.
 
 Every retained source, its publication vintage, coverage, transformation, and checksum is recorded in [`DATA_SOURCES.md`](DATA_SOURCES.md).
 
 ## Outputs
 
 - `output/predictions.csv`: exact two-column, 12-row submission
-- `output/lstm_candidate_predictions.csv`: audit-only LSTM candidate, never submitted
-- `output/model_forecasts.csv`: both model forecasts for auditability
-- `output/results.json`: model metrics and linkage statistics
 - `output/documents/feature_engineering_report_4_pages.docx`
-- `output/documents/feature_variable_justification.docx`
 - `output/documents/model_comparison_report_final_5_pages.docx`
 - `output/documents/hcp_linkage_memo.docx`
-- `output/figures/`: validation, 2024 forecast, and regional linkage visuals
+- `output/pdf/hcp_visualisations.pdf`: historical co-movement and forward projection
 
 ## Limitations
 

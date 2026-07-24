@@ -35,7 +35,7 @@ backtests = pd.DataFrame(rows)
 backtests.to_csv(OUT / "sarima_backtests.csv", index=False)
 future = forecast(pd.Timestamp("2023-12-01"))
 dates = pd.date_range("2024-01-01", periods=12, freq="MS").strftime("%Y-%m")
-pd.DataFrame({"year_month": dates, "forecast": future.round(4)}).to_csv(
+pd.DataFrame({"year_month": dates, "forecast": future}).to_csv(
     OUT / "predictions.csv", index=False)
 result = {
     "selected_model": "index_sarima",
