@@ -1,4 +1,8 @@
-"""Leakage-safe Index SARIMA backtest and protected submission builder."""
+"""Train and evaluate the standalone classical Index SARIMA model.
+
+This script runs the leakage-safe seven-year backtest and writes the official
+12-month submission forecast to ``output/predictions.csv``.
+"""
 from pathlib import Path
 import json
 import warnings

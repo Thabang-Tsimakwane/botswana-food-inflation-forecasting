@@ -24,7 +24,7 @@ Run the standalone classical model, its seven-year backtest, and the official
 12-row submission forecast:
 
 ```powershell
-.venv\Scripts\python evaluate_improvements.py
+.venv\Scripts\python train_sarima.py
 ```
 
 This writes `output/predictions.csv` and `output/sarima_results.json`.

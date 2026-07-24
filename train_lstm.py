@@ -1,8 +1,5 @@
 """Train and evaluate the declared standalone deep-learning LSTM model.
 
-This script never overwrites the official SARIMA submission in
-``output/predictions.csv``. It writes the LSTM candidate forecast and its
-chronological validation metrics to separate audit files.
 """
 
 from pathlib import Path
