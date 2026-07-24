@@ -15,12 +15,41 @@ python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 $env:MPLBACKEND='Agg'
 $env:MPLCONFIGDIR="$PWD\tmp\matplotlib"
-.venv\Scripts\python run_pipeline.py
-.venv\Scripts\python evaluate_improvements.py
 .venv\Scripts\python -m pytest
 ```
 
-`run_pipeline.py` trains and compares only Index SARIMA and LSTM; it writes their audit forecasts but never overwrites the leaderboard file. `evaluate_improvements.py` runs the seven-year SARIMA audit and reproduces the selected submission forecast. No model average is submitted. The raw inputs live in `data/raw/`; no 2024 macro values are used.
+### Classical model - Index SARIMA
+
+Run the standalone classical model, its seven-year backtest, and the official
+12-row submission forecast:
+
+```powershell
+.venv\Scripts\python evaluate_improvements.py
+```
+
+This writes `output/predictions.csv` and `output/sarima_results.json`.
+
+### Deep-learning model - LSTM
+
+Run the standalone LSTM training, chronological 2023 validation, and blind
+2024 candidate forecast:
+
+```powershell
+.venv\Scripts\python train_lstm.py
+```
+
+This writes `output/lstm_predictions.csv` and `output/lstm_results.json`. It
+does not overwrite the official SARIMA submission.
+
+### Run the side-by-side comparison
+
+```powershell
+.venv\Scripts\python run_pipeline.py
+```
+
+`run_pipeline.py` trains and compares only Index SARIMA and LSTM. No model
+average or third model is used. The raw inputs live in `data/raw/`; no 2024
+macro values are used.
 
 Every retained source, its publication vintage, coverage, transformation, and checksum is recorded in [`DATA_SOURCES.md`](DATA_SOURCES.md).
 
