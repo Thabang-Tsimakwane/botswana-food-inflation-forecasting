@@ -1,0 +1,34 @@
+{
+  "selection_data_cutoff": "2022-12-01",
+  "selection_origins": [
+    "2018-12-01",
+    "2019-12-01",
+    "2020-12-01",
+    "2021-12-01"
+  ],
+  "order": [
+    1,
+    1,
+    1
+  ],
+  "seasonal_order": [
+    0,
+    1,
+    1,
+    12
+  ],
+  "subset": "shipping_fuel_lag1",
+  "features": [
+    "bdi_log",
+    "brent_log",
+    "shipping_fuel"
+  ],
+  "selection_mean_rmse": 3.2858958841961448,
+  "benchmark_2023": {
+    "rmse": 0.334629654234997,
+    "mae": 0.2967437205067868,
+    "smape": 2.8219090294124713
+  },
+  "benchmark_status": "retrospective benchmark; 2023 was observed before this experiment",
+  "future_exog_policy": "one-month publication lag, then repeat the final available row"
+}

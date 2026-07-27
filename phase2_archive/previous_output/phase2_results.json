@@ -1,0 +1,333 @@
+{
+  "models": {
+    "index_sarima": {
+      "order": [
+        1,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "interval_method": "95% statsmodels SARIMA forecast interval transformed from index levels to year-on-year inflation"
+    },
+    "lstm": {
+      "selected_epochs": 95,
+      "production_training_windows": 241,
+      "production_last_origin": "2022-12-01",
+      "interval_method": "2.5% and 97.5% horizon-specific quantiles of 13 chronological rolling-origin residuals; empirical predictive interval",
+      "residual_origins": [
+        "2021-12-01",
+        "2022-01-01",
+        "2022-02-01",
+        "2022-03-01",
+        "2022-04-01",
+        "2022-05-01",
+        "2022-06-01",
+        "2022-07-01",
+        "2022-08-01",
+        "2022-09-01",
+        "2022-10-01",
+        "2022-11-01",
+        "2022-12-01"
+      ],
+      "common_2023_metrics": {
+        "rmse": 0.8337861061346579,
+        "mae": 0.598266421973089,
+        "smape": 6.746112187389359
+      }
+    }
+  },
+  "stationarity": {
+    "level": {
+      "adf_statistic": 1.2127660237992566,
+      "pvalue": 0.99607290833151,
+      "used_lag": 2,
+      "observations": 273,
+      "critical_values": {
+        "1%": -3.45453261164607,
+        "5%": -2.8721859575020017,
+        "10%": -2.572442854861866
+      }
+    },
+    "first_difference": {
+      "adf_statistic": -9.598394649528442,
+      "pvalue": 1.9502025790131424e-16,
+      "used_lag": 1,
+      "observations": 273,
+      "critical_values": {
+        "1%": -3.45453261164607,
+        "5%": -2.8721859575020017,
+        "10%": -2.572442854861866
+      }
+    },
+    "seasonal_difference_12": {
+      "adf_statistic": -1.4741133358022196,
+      "pvalue": 0.546276036245578,
+      "used_lag": 13,
+      "observations": 250,
+      "critical_values": {
+        "1%": -3.456780859712,
+        "5%": -2.8731715065600003,
+        "10%": -2.572968544
+      }
+    },
+    "first_plus_seasonal_difference": {
+      "adf_statistic": -5.881803486902681,
+      "pvalue": 3.06595420998868e-07,
+      "used_lag": 12,
+      "observations": 250,
+      "critical_values": {
+        "1%": -3.456780859712,
+        "5%": -2.8731715065600003,
+        "10%": -2.572968544
+      }
+    }
+  },
+  "sarima_order_selection": {
+    "criterion": "AIC on data ending 2020-12, before the common 2023 holdout",
+    "candidate_count": 17,
+    "best_candidate": {
+      "order": [
+        1,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "aic": 193.98844589031845
+    },
+    "declared_candidate": {
+      "order": [
+        1,
+        1,
+        1
+      ],
+      "seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "aic": 193.98844589031845
+    },
+    "declared_rank": 1,
+    "top_five": [
+      {
+        "order": [
+          1,
+          1,
+          1
+        ],
+        "seasonal_order": [
+          0,
+          1,
+          1,
+          12
+        ],
+        "aic": 193.98844589031845
+      },
+      {
+        "order": [
+          1,
+          1,
+          2
+        ],
+        "seasonal_order": [
+          0,
+          1,
+          1,
+          12
+        ],
+        "aic": 194.65257196450113
+      },
+      {
+        "order": [
+          2,
+          1,
+          1
+        ],
+        "seasonal_order": [
+          0,
+          1,
+          1,
+          12
+        ],
+        "aic": 195.36487977099253
+      },
+      {
+        "order": [
+          2,
+          1,
+          2
+        ],
+        "seasonal_order": [
+          0,
+          1,
+          1,
+          12
+        ],
+        "aic": 196.64738668574466
+      },
+      {
+        "order": [
+          2,
+          1,
+          0
+        ],
+        "seasonal_order": [
+          0,
+          1,
+          1,
+          12
+        ],
+        "aic": 202.79566285345908
+      }
+    ]
+  },
+  "scenario_bridge": {
+    "method": "positive ridge response bridge with moving-block bootstrap",
+    "alpha": 0.01,
+    "training_rows": 252,
+    "first_origin": "2002-01-01",
+    "last_origin": "2022-12-01",
+    "bootstrap_samples": 100,
+    "coefficients_by_horizon": {
+      "1": {
+        "index_yoy": 0.04272842703638726,
+        "brent_yoy": 0.00018394950922925104,
+        "bdi_yoy": 0.0,
+        "food_yoy": 0.00932798999591718
+      },
+      "2": {
+        "index_yoy": 0.0772614562510175,
+        "brent_yoy": 0.0,
+        "bdi_yoy": 0.0,
+        "food_yoy": 0.02050389837222236
+      },
+      "3": {
+        "index_yoy": 0.10906125431338404,
+        "brent_yoy": 0.0,
+        "bdi_yoy": 0.0,
+        "food_yoy": 0.032668737084147366
+      },
+      "4": {
+        "index_yoy": 0.14177991981670446,
+        "brent_yoy": 0.0,
+        "bdi_yoy": 0.0,
+        "food_yoy": 0.04487375041181148
+      },
+      "5": {
+        "index_yoy": 0.17308983009194795,
+        "brent_yoy": 0.0,
+        "bdi_yoy": 0.0,
+        "food_yoy": 0.057229760307428025
+      },
+      "6": {
+        "index_yoy": 0.20213884727190523,
+        "brent_yoy": 0.0,
+        "bdi_yoy": 0.0,
+        "food_yoy": 0.06992030513098468
+      },
+      "7": {
+        "index_yoy": 0.22822338270938763,
+        "brent_yoy": 0.0,
+        "bdi_yoy": 0.0,
+        "food_yoy": 0.08154075297771318
+      },
+      "8": {
+        "index_yoy": 0.251577728536692,
+        "brent_yoy": 0.0,
+        "bdi_yoy": 0.0,
+        "food_yoy": 0.09155546287272952
+      },
+      "9": {
+        "index_yoy": 0.272277727813095,
+        "brent_yoy": 0.0,
+        "bdi_yoy": 0.0,
+        "food_yoy": 0.10075579658740683
+      },
+      "10": {
+        "index_yoy": 0.2888848642896368,
+        "brent_yoy": 0.0,
+        "bdi_yoy": 0.0,
+        "food_yoy": 0.11000967216949899
+      },
+      "11": {
+        "index_yoy": 0.304388470731497,
+        "brent_yoy": 0.0,
+        "bdi_yoy": 0.0,
+        "food_yoy": 0.11992740719244624
+      },
+      "12": {
+        "index_yoy": 0.31833230688190517,
+        "brent_yoy": 0.0,
+        "bdi_yoy": 0.0,
+        "food_yoy": 0.13154711482782344
+      }
+    },
+    "caveat": "Stress-test association, not a structural causal estimate. The same overlay is applied to each model's genuine baseline."
+  },
+  "scenarios": {
+    "hormuz": {
+      "assumptions": {
+        "name": "Strait of Hormuz disruption",
+        "brent_pct": 55.0,
+        "bdi_pct": -30.0,
+        "food_pct": 18.0,
+        "description": "Official mandatory stress: Brent +55%, Baltic Dry Index -30%, and the global food-price basket +18%."
+      },
+      "bridge_effect": {
+        "mean_percentage_points": 1.3056340738124945,
+        "peak_percentage_points": 2.3678480669008213,
+        "peak_month": 12
+      },
+      "model_results": {
+        "index_sarima": {
+          "annual_mean": 6.056171663004819,
+          "peak": 6.648138598366017,
+          "peak_month": "2024-10"
+        },
+        "lstm": {
+          "annual_mean": 6.569691863319356,
+          "peak": 7.22656692554675,
+          "peak_month": "2024-02"
+        }
+      }
+    },
+    "regional_drought": {
+      "assumptions": {
+        "name": "Regional drought and staple shock",
+        "brent_pct": 10.0,
+        "bdi_pct": 5.0,
+        "food_pct": 25.0,
+        "description": "Self-designed Southern African drought stress: global staple prices +25%, Brent +10%, and freight costs +5%."
+      },
+      "bridge_effect": {
+        "mean_percentage_points": 1.8123629744454604,
+        "peak_percentage_points": 3.288677870695585,
+        "peak_month": 12
+      },
+      "model_results": {
+        "index_sarima": {
+          "annual_mean": 6.5629005636377835,
+          "peak": 7.418206303552512,
+          "peak_month": "2024-10"
+        },
+        "lstm": {
+          "annual_mean": 7.076420763952321,
+          "peak": 7.720748125975126,
+          "peak_month": "2024-12"
+        }
+      }
+    }
+  },
+  "methodological_boundary": "The scenarios are common empirical overlays on each model's baseline. They are associative stress tests, not causal claims and not evidence that SARIMA natively consumes macro variables."
+}

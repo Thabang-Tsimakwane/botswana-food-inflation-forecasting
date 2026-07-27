@@ -1,0 +1,116 @@
+from pathlib import Path
+import json
+import numpy as np
+import pandas as pd
+from src.data import load_monthly_features, make_direct_windows, TARGET
+from src.models import SARIMAXExogenous
+from src.scenarios import (
+    MANDATORY_HORMUZ,
+    ScenarioBridge,
+    apply_scenario,
+    make_bridge_dataset,
+)
+from tune_sarimax import make_publication_safe_features
+
+
+def test_data_contract():
+    frame=load_monthly_features(Path("data/raw"))
+    assert TARGET in frame and frame.index.max()==pd.Timestamp("2023-12-01")
+    assert not frame.isna().any().any()
+    x,y,origins=make_direct_windows(frame)
+    assert x.shape[1]==24 and y.shape[1]==12 and len(x)==len(origins)
+    required_exog = {
+        "WB_Maize_yoy", "WB_Wheat_yoy", "WB_Rice_yoy",
+        "WB_Palm_oil_yoy", "WB_Soybeans_yoy",
+    }
+    assert required_exog.issubset(frame.columns)
+
+
+def test_sarimax_last_known_exogenous_path():
+    index = pd.date_range("2015-01-01", periods=72, freq="MS")
+    exog = pd.DataFrame(
+        {"shipping": np.linspace(80.0, 120.0, len(index))}, index=index
+    )
+    target = pd.Series(
+        100 + np.linspace(0, 20, len(index)) + np.sin(np.arange(len(index))),
+        index=index,
+    )
+    model = SARIMAXExogenous(
+        (1, 1, 0), (0, 1, 1, 12), ("shipping",)
+    ).fit(target, exog)
+    repeated = pd.DataFrame(
+        {"shipping": np.repeat(exog.iloc[-1, 0], 3)}
+    )
+    assert np.allclose(
+        model.forecast_last_known(3), model.forecast(3, repeated)
+    )
+
+
+def test_tuning_features_observe_one_month_publication_lag():
+    frame = load_monthly_features(Path("data/raw"))
+    transformed = make_publication_safe_features(frame)
+    date = pd.Timestamp("2020-06-01")
+    prior = pd.Timestamp("2020-05-01")
+    assert np.isclose(
+        transformed.loc[date, "bdi_level"], frame.loc[prior, "BDI_mean"]
+    )
+    assert np.isclose(
+        transformed.loc[date, "brent_log"],
+        np.log(frame.loc[prior, "Brent_USD_per_barrel"]),
+    )
+
+
+def test_submission_contract():
+    p=Path("output/predictions.csv")
+    if p.exists():
+        df=pd.read_csv(p)
+        assert list(df)==["year_month","forecast"] and len(df)==12
+        assert df.year_month.tolist()==pd.date_range("2024-01-01",periods=12,freq="MS").strftime("%Y-%m").tolist()
+        result=json.loads(Path("output/sarima_results.json").read_text())
+        assert result["selected_model"]=="index_sarima"
+
+
+def test_multiple_lookbacks():
+    frame=load_monthly_features(Path("data/raw"))
+    for lookback in (12,24,36,48):
+        x,y,origins=make_direct_windows(frame,lookback=lookback)
+        assert x.shape[1]==lookback and y.shape[1]==12 and len(x)==len(origins)
+
+
+def test_bdi_exact_duplicates_are_removed_before_aggregation():
+    raw = pd.read_csv("data/raw/01_baltic_dry_index_daily.csv")
+    duplicates = raw.duplicated(
+        subset=["Date", "BDI_Close", "BDI_High", "BDI_Low"]
+    )
+    assert duplicates.sum() == 3
+    frame = load_monthly_features(Path("data/raw"))
+    assert np.isfinite(frame.filter(like="BDI_").to_numpy()).all()
+
+
+def test_scenario_bridge_contract():
+    frame = load_monthly_features(Path("data/raw"))
+    x, y, origins = make_bridge_dataset(frame)
+    assert x.shape[1] == 4 and y.shape[1] == 12
+    assert len(x) == len(y) == len(origins)
+    bridge = ScenarioBridge(alpha=10).fit(frame, bootstrap_samples=10)
+    effect = bridge.effect(MANDATORY_HORMUZ)
+    assert list(effect) == ["effect", "effect_lower", "effect_upper"]
+    assert len(effect) == 12
+    assert np.isfinite(effect.to_numpy()).all()
+
+
+def test_apply_scenario_preserves_horizon_and_interval_order():
+    baseline = pd.DataFrame(
+        {"forecast": [4.0] * 12, "lower": [2.0] * 12, "upper": [6.0] * 12}
+    )
+    effect = pd.DataFrame(
+        {
+            "effect": np.linspace(0.1, 1.2, 12),
+            "effect_lower": np.zeros(12),
+            "effect_upper": np.linspace(0.2, 1.4, 12),
+        }
+    )
+    stressed = apply_scenario(baseline, effect)
+    assert len(stressed) == 12
+    assert (stressed["lower"] <= stressed["forecast"]).all()
+    assert (stressed["forecast"] <= stressed["upper"]).all()

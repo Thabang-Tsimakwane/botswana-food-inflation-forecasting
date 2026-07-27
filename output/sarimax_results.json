@@ -1,0 +1,23 @@
+{
+    "model":  "sarimax_exogenous",
+    "order":  [
+                  1,
+                  1,
+                  0
+              ],
+    "seasonal_order":  [
+                           0,
+                           1,
+                           1,
+                           12
+                       ],
+    "features":  [
+                     "BDI_mean"
+                 ],
+    "future_exog_policy":  "repeat the final observed row at the forecast origin",
+    "scores_2023":  {
+                        "rmse":  0.31867149326624344,
+                        "mae":  0.28111840817152406,
+                        "smape":  2.814956995573394
+                    }
+}

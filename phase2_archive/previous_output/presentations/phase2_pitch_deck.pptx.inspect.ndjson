@@ -1,0 +1,185 @@
+{"kind":"deck","id":"pr/dd11sy","name":"Deck"}
+{"kind":"layout","layoutId":"c367b5e3-77a9-4ffe-a462-8dbc554b2235","name":"Master","type":"master"}
+{"kind":"layout","layoutId":"a8f09887-35f1-4784-a107-203dde271b79","name":"Title Slide","type":"title"}
+{"kind":"slide","id":"sl/gms69e","slide":1,"title":"INDABAX BOTSWANA 2026 · PHASE 2","textShapes":8}
+{"kind":"textbox","id":"sh/zydkvihc","slide":1,"name":"eyebrow","text":"INDABAX BOTSWANA 2026 · PHASE 2","textPreview":"INDABAX BOTSWANA 2026 · PHASE 2","textChars":31,"textLines":1,"bbox":[60,54,500,30]}
+{"kind":"textbox","id":"sh/0z61onyx","slide":1,"name":"main-title","text":"Forecasting Botswana’s food inflation under global shocks","textPreview":"Forecasting Botswana’s food inflation under global shocks","textChars":57,"textLines":1,"bbox":[60,132,820,220]}
+{"kind":"textbox","id":"sh/l0f2xszi","slide":1,"name":"subtitle","text":"Two models. Honest comparison. Quantified stress tests. Trigger-based policy.","textPreview":"Two models. Honest comparison. Quantified stress tests. Trigger-based policy.","textChars":77,"textLines":1,"bbox":[62,390,760,78]}
+{"kind":"shape","id":"sh/q94jid0v","slide":1,"name":"decision-box","bbox":[910,142,280,330]}
+{"kind":"textbox","id":"sh/bad0ryhg","slide":1,"name":"decision-stat","text":"6.65–7.23%","textPreview":"6.65–7.23%","textChars":10,"textLines":1,"bbox":[940,202,220,70]}
+{"kind":"textbox","id":"sh/cbm1k3il","slide":1,"name":"decision-label","text":"Peak range across both models","textPreview":"Peak range across both models","textChars":29,"textLines":1,"bbox":[946,298,210,120]}
+{"kind":"textbox","id":"sh/dcvit8z6","slide":1,"name":"team-line","text":"20-minute live pitch · Model → scenario → policy → code","textPreview":"20-minute live pitch · Model → scenario → policy → code","textChars":55,"textLines":1,"bbox":[62,612,800,35]}
+{"kind":"textbox","id":"sh/25kjet0j","slide":1,"name":"source-1","text":"Project repository and official hackathon scenario","textPreview":"Project repository and official hackathon scenario","textChars":50,"textLines":1,"bbox":[58,675,1040,20]}
+{"kind":"textbox","id":"sh/36t0nyh4","slide":1,"name":"number-1","text":"1","textPreview":"1","textChars":1,"textLines":1,"bbox":[1165,675,55,20]}
+{"kind":"notes","id":"nt/gms69e","slide":1,"text":"Open with the decision problem: Botswana needs an early warning that is accurate enough to guide action and honest enough to show uncertainty. State that the pitch will cover both models, both scenarios, policy and a live run.\n\n[Sources]\nRepository: README.md; output/phase2_results.json\nOfficial Hackathon Guide, pp. 9–10"}
+{"kind":"slide","id":"sl/3t8rba","slide":2,"title":"We tested a seasonal baseline against a richer nonlinear challenger","textShapes":8}
+{"kind":"textbox","id":"sh/idkfmd8n","slide":2,"name":"title-2","text":"We tested a seasonal baseline against a richer nonlinear challenger","textPreview":"We tested a seasonal baseline against a richer nonlinear challenger","textChars":67,"textLines":1,"bbox":[58,36,1158,64]}
+{"kind":"shape","id":"sh/50byhsry","slide":2,"name":"title-rule-2","bbox":[58,108,1164,0]}
+{"kind":"textbox","id":"sh/4z2xonqd","slide":2,"name":"common-target","text":"Both forecast the underlying food-price index, then apply the exact year-on-year formula. This gives a fair comparison and handles base effects.","textPreview":"Both forecast the underlying food-price index, then apply the exact year-on-year formula. This gives a fair comparison and handles base e...","textChars":144,"textLines":1,"bbox":[60,132,1160,72]}
+{"kind":"shape","id":"sh/va9gbi9w","slide":2,"name":"sarima-card","bbox":[60,245,555,330]}
+{"kind":"shape","id":"sh/u90fid8b","slide":2,"name":"lstm-card","bbox":[665,245,555,330]}
+{"kind":"textbox","id":"sh/hcbyd8r2","slide":2,"name":"sarima-head","text":"INDEX SARIMA","textPreview":"INDEX SARIMA","textChars":12,"textLines":1,"bbox":[90,275,485,42]}
+{"kind":"textbox","id":"sh/wbixknqh","slide":2,"name":"sarima-copy","text":"(1,1,1)(0,1,1)[12]\n\n• One smooth FAO index\n• Explicit annual seasonality\n• Low parameter burden\n• 95% state-space interval","textPreview":"(1,1,1)(0,1,1)[12] |  | • One smooth FAO index | • Explicit annual seasonality | • Low parameter burden | • 95% state-space interval","textChars":122,"textLines":6,"bbox":[90,335,470,210]}
+{"kind":"textbox","id":"sh/769g7y90","slide":2,"name":"lstm-head","text":"DIRECT LSTM","textPreview":"DIRECT LSTM","textChars":11,"textLines":1,"bbox":[695,275,485,42]}
+{"kind":"textbox","id":"sh/m50fetsf","slide":2,"name":"lstm-copy","text":"24 months × 32 features → 12 outputs\n\n• 24 hidden units; 30% dropout\n• AdamW + gradient clipping\n• Training-only scaling\n• Empirical residual interval","textPreview":"24 months × 32 features → 12 outputs |  | • 24 hidden units; 30% dropout | • AdamW + gradient clipping | • Training-only scaling | • Empi...","textChars":150,"textLines":6,"bbox":[695,335,470,210]}
+{"kind":"textbox","id":"sh/wzqx8b6d","slide":2,"name":"source-2","text":"Project repository | IndabaX Botswana 2026","textPreview":"Project repository | IndabaX Botswana 2026","textChars":42,"textLines":1,"bbox":[58,675,1040,20]}
+{"kind":"textbox","id":"sh/h0zy1gni","slide":2,"name":"number-2","text":"2","textPreview":"2","textChars":1,"textLines":1,"bbox":[1165,675,55,20]}
+{"kind":"notes","id":"nt/3t8rba","slide":2,"text":"Explain the common target first. SARIMA models index dynamics. LSTM summarizes a 24-month feature sequence into 12 log-growth outputs. Both reconstruct positive index levels and use the known t−12 denominator.\n\n[Sources]\nRepository: train_sarima.py; train_lstm.py; src/models.py"}
+{"kind":"slide","id":"sl/93pckt","slide":3,"title":"Feature engineering preserves signal without importing the future","textShapes":16}
+{"kind":"textbox","id":"sh/ov6hs7ip","slide":3,"name":"title-3","text":"Feature engineering preserves signal without importing the future","textPreview":"Feature engineering preserves signal without importing the future","textChars":65,"textLines":1,"bbox":[58,36,1158,64]}
+{"kind":"shape","id":"sh/nux0z21k","slide":3,"name":"title-rule-3","bbox":[58,108,1164,0]}
+{"kind":"textbox","id":"sh/2tozqx0z","slide":3,"name":"feature-label-0","text":"FREIGHT","textPreview":"FREIGHT","textChars":7,"textLines":1,"bbox":[58,150,260,30]}
+{"kind":"textbox","id":"sh/xkzi5czm","slide":3,"name":"feature-stat-0","text":"7 BDI features","textPreview":"7 BDI features","textChars":14,"textLines":1,"bbox":[58,198,260,58]}
+{"kind":"textbox","id":"sh/cjqhw7i1","slide":3,"name":"feature-copy-0","text":"mean · volatility · range\nreturn · extreme days\nCV · 3-month momentum","textPreview":"mean · volatility · range | return · extreme days | CV · 3-month momentum","textChars":69,"textLines":3,"bbox":[58,285,250,130]}
+{"kind":"textbox","id":"sh/byh0321g","slide":3,"name":"feature-label-1","text":"DOMESTIC","textPreview":"DOMESTIC","textChars":8,"textLines":1,"bbox":[358,150,260,30]}
+{"kind":"textbox","id":"sh/ax8zux0v","slide":3,"name":"feature-stat-1","text":"5 Botswana signals","textPreview":"5 Botswana signals","textChars":18,"textLines":1,"bbox":[358,198,260,58]}
+{"kind":"textbox","id":"sh/dovyt8j2","slide":3,"name":"feature-copy-1","text":"Brent · policy rate\nFAO index · inflation\nrelated CPI","textPreview":"Brent · policy rate | FAO index · inflation | related CPI","textChars":53,"textLines":3,"bbox":[358,285,250,130]}
+{"kind":"textbox","id":"sh/snmhknix","slide":3,"name":"feature-label-2","text":"REGIONAL","textPreview":"REGIONAL","textChars":8,"textLines":1,"bbox":[658,150,260,30]}
+{"kind":"textbox","id":"sh/mx47ihob","slide":3,"name":"feature-stat-2","text":"4 comparators","textPreview":"4 comparators","textChars":13,"textLines":1,"bbox":[658,198,260,58]}
+{"kind":"textbox","id":"sh/7yd8bm5w","slide":3,"name":"feature-copy-2","text":"South Africa · Namibia\nKenya · Zimbabwe","textPreview":"South Africa · Namibia | Kenya · Zimbabwe","textChars":39,"textLines":2,"bbox":[658,285,250,130]}
+{"kind":"textbox","id":"sh/8zmpkr6h","slide":3,"name":"feature-label-3","text":"GLOBAL","textPreview":"GLOBAL","textChars":6,"textLines":1,"bbox":[958,150,260,30]}
+{"kind":"textbox","id":"sh/90vqdcn2","slide":3,"name":"feature-stat-3","text":"16 commodity signals","textPreview":"16 commodity signals","textChars":20,"textLines":1,"bbox":[958,198,260,58]}
+{"kind":"textbox","id":"sh/u147mhon","slide":3,"name":"feature-copy-3","text":"8 price levels\n+ 8 annual changes","textPreview":"8 price levels | + 8 annual changes","textChars":33,"textLines":2,"bbox":[958,285,250,130]}
+{"kind":"shape","id":"sh/v2d8fm58","slide":3,"name":"boundary","bbox":[58,475,1162,135]}
+{"kind":"textbox","id":"sh/w3mpor6t","slide":3,"name":"boundary-copy","text":"Forecast boundary: every input stops at December 2023. The direct 12-step LSTM never assumes unknown 2024 Brent, BDI, policy or commodity values.","textPreview":"Forecast boundary: every input stops at December 2023. The direct 12-step LSTM never assumes unknown 2024 Brent, BDI, policy or commodity...","textChars":145,"textLines":1,"bbox":[90,506,1098,80]}
+{"kind":"textbox","id":"sh/h4fqhwne","slide":3,"name":"source-3","text":"32 features · 276 months · 241 supervised windows","textPreview":"32 features · 276 months · 241 supervised windows","textChars":49,"textLines":1,"bbox":[58,675,1040,20]}
+{"kind":"textbox","id":"sh/i5o7q1oj","slide":3,"name":"number-3","text":"3","textPreview":"3","textChars":1,"textLines":1,"bbox":[1165,675,55,20]}
+{"kind":"notes","id":"nt/93pckt","slide":3,"text":"Walk left to right. The key point is not simply more variables; it is preserving daily freight behavior and maintaining a strict information boundary. Mention exact duplicate BDI rows are now removed before aggregation.\n\n[Sources]\nRepository: src/data.py; DATA_SOURCES.md; feature engineering report"}
+{"kind":"slide","id":"sl/8b94fe","slide":4,"title":"The simpler model won the identical 2023 holdout","textShapes":8}
+{"kind":"textbox","id":"sh/svuxozax","slide":4,"name":"title-4","text":"The simpler model won the identical 2023 holdout","textPreview":"The simpler model won the identical 2023 holdout","textChars":48,"textLines":1,"bbox":[58,36,1158,64]}
+{"kind":"shape","id":"sh/rulgvutc","slide":4,"name":"title-rule-4","bbox":[58,108,1164,0]}
+{"kind":"shape","id":"sh/10ny14be","slide":4,"name":"metric-0.381-835","bbox":[835,170,250,148]}
+{"kind":"textbox","id":"sh/gzexszat","slide":4,"name":"metric-value-0.381-835","text":"0.381","textPreview":"0.381","textChars":5,"textLines":1,"bbox":[857,194,206,56]}
+{"kind":"textbox","id":"sh/fylgzut8","slide":4,"name":"metric-label-0.381-835","text":"SARIMA RMSE","textPreview":"SARIMA RMSE","textChars":11,"textLines":1,"bbox":[857,258,206,42]}
+{"kind":"shape","id":"sh/excfqps3","slide":4,"name":"metric-0.834-835","bbox":[835,350,250,148]}
+{"kind":"textbox","id":"sh/h4jypkba","slide":4,"name":"metric-value-0.834-835","text":"0.834","textPreview":"0.834","textChars":5,"textLines":1,"bbox":[857,374,206,56]}
+{"kind":"textbox","id":"sh/w3axgfap","slide":4,"name":"metric-label-0.834-835","text":"LSTM RMSE","textPreview":"LSTM RMSE","textChars":9,"textLines":1,"bbox":[857,438,206,42]}
+{"kind":"textbox","id":"sh/ulsv69cz","slide":4,"name":"winner-copy","text":"54% lower RMSE\n\nSmall sample + smooth index + annual base effects favor the parsimonious model.","textPreview":"54% lower RMSE |  | Small sample + smooth index + annual base effects favor the parsimonious model.","textChars":95,"textLines":3,"bbox":[835,535,330,105]}
+{"kind":"textbox","id":"sh/vm1wfedk","slide":4,"name":"source-4","text":"Common origin: December 2022 · Target: Jan–Dec 2023","textPreview":"Common origin: December 2022 · Target: Jan–Dec 2023","textChars":51,"textLines":1,"bbox":[58,675,1040,20]}
+{"kind":"textbox","id":"sh/gnad8ju5","slide":4,"name":"number-4","text":"4","textPreview":"4","textChars":1,"textLines":1,"bbox":[1165,675,55,20]}
+{"kind":"image","id":"im/nehcb2xc","slide":4,"name":"","alt":"Actual 2023 Botswana food inflation against Index SARIMA and LSTM forecasts","bbox":[55,140,720,470]}
+{"kind":"notes","id":"nt/8b94fe","slide":4,"text":"Say clearly that deep learning did not win. That is the honest result the guide rewards. Explain that heavily overlapping windows do not create 241 independent histories.\n\n[Sources]\nRepository: output/results.json; output/model_validation_2023.csv"}
+{"kind":"slide","id":"sl/nwuyq7","slide":5,"title":"Diagnostics support the SARIMA design—but uncertainty grows with horizon","textShapes":14}
+{"kind":"textbox","id":"sh/pcbqpcbm","slide":5,"name":"title-5","text":"Diagnostics support the SARIMA design—but uncertainty grows with horizon","textPreview":"Diagnostics support the SARIMA design—but uncertainty grows with horizon","textChars":72,"textLines":1,"bbox":[58,36,1158,64]}
+{"kind":"shape","id":"sh/29k7ehsb","slide":5,"name":"title-rule-5","bbox":[58,108,1164,0]}
+{"kind":"shape","id":"sh/nat8nmtw","slide":5,"name":"metric-0.996-60","bbox":[60,165,250,148]}
+{"kind":"textbox","id":"sh/072pc7a5","slide":5,"name":"metric-value-0.996-60","text":"0.996","textPreview":"0.996","textChars":5,"textLines":1,"bbox":[82,189,206,56]}
+{"kind":"textbox","id":"sh/18bqlcbq","slide":5,"name":"metric-label-0.996-60","text":"ADF p-value: index level","textPreview":"ADF p-value: index level","textChars":24,"textLines":1,"bbox":[82,253,206,42]}
+{"kind":"shape","id":"sh/e507qxsz","slide":5,"name":"metric-3.1e−7-340","bbox":[340,165,250,148]}
+{"kind":"textbox","id":"sh/f698j2tk","slide":5,"name":"metric-value-3.1e−7-340","text":"3.1e−7","textPreview":"3.1e−7","textChars":6,"textLines":1,"bbox":[362,189,206,56]}
+{"kind":"textbox","id":"sh/sjipona9","slide":5,"name":"metric-label-3.1e−7-340","text":"ADF p-value: double difference","textPreview":"ADF p-value: double difference","textChars":30,"textLines":1,"bbox":[362,253,206,42]}
+{"kind":"shape","id":"sh/dkrqhsbe","slide":5,"name":"metric-#1 / 17-620","bbox":[620,165,250,148]}
+{"kind":"textbox","id":"sh/58vax03m","slide":5,"name":"metric-value-#1 / 17-620","text":"#1 / 17","textPreview":"#1 / 17","textChars":7,"textLines":1,"bbox":[642,189,206,56]}
+{"kind":"textbox","id":"sh/47m94v2h","slide":5,"name":"metric-label-#1 / 17-620","text":"Pre-holdout AIC rank","textPreview":"Pre-holdout AIC rank","textChars":20,"textLines":1,"bbox":[642,253,206,42]}
+{"kind":"shape","id":"sh/36dsvqlw","slide":5,"name":"metric-95-900","bbox":[900,165,250,148]}
+{"kind":"textbox","id":"sh/i5kr2lkb","slide":5,"name":"metric-value-95-900","text":"95","textPreview":"95","textChars":2,"textLines":1,"bbox":[922,189,206,56]}
+{"kind":"textbox","id":"sh/h4batg3q","slide":5,"name":"metric-label-95-900","text":"LSTM selected epochs","textPreview":"LSTM selected epochs","textChars":20,"textLines":1,"bbox":[922,253,206,42]}
+{"kind":"textbox","id":"sh/w3290b25","slide":5,"name":"baseline-title","text":"2024 baseline","textPreview":"2024 baseline","textChars":13,"textLines":1,"bbox":[62,390,300,40]}
+{"kind":"textbox","id":"sh/v2tsrqlk","slide":5,"name":"baseline-copy","text":"SARIMA mean 4.75% · peak 5.80%\nLSTM mean 5.26% · peak 6.86%","textPreview":"SARIMA mean 4.75% · peak 5.80% | LSTM mean 5.26% · peak 6.86%","textChars":59,"textLines":2,"bbox":[62,447,520,100]}
+{"kind":"shape","id":"sh/u1krylkz","slide":5,"name":"uncertainty-box","bbox":[650,390,535,178]}
+{"kind":"textbox","id":"sh/9gbapg3e","slide":5,"name":"uncertainty-copy","text":"Intervals widen materially after mid-year.\nWe use central paths for planning and upper bounds for contingency triggers.","textPreview":"Intervals widen materially after mid-year. | We use central paths for planning and upper bounds for contingency triggers.","textChars":119,"textLines":2,"bbox":[688,427,460,110]}
+{"kind":"textbox","id":"sh/8f29wb29","slide":5,"name":"source-5","text":"ADF + 17-candidate AIC grid + model-specific 95% intervals","textPreview":"ADF + 17-candidate AIC grid + model-specific 95% intervals","textChars":58,"textLines":1,"bbox":[58,675,1040,20]}
+{"kind":"textbox","id":"sh/0jm9cba5","slide":5,"name":"number-5","text":"5","textPreview":"5","textChars":1,"textLines":1,"bbox":[1165,675,55,20]}
+{"kind":"notes","id":"nt/nwuyq7","slide":5,"text":"ADF shows the raw level is non-stationary, while first plus seasonal differencing is stationary. The declared order is first in the pre-holdout AIC grid. Do not oversell intervals as guarantees.\n\n[Sources]\nRepository: output/phase2_results.json; output/phase2_baseline_forecasts.csv"}
+{"kind":"slide","id":"sl/6ssjbg","slide":6,"title":"Hormuz stress lifts average inflation by 1.31 percentage points","textShapes":7}
+{"kind":"textbox","id":"sh/1kn2toba","slide":6,"name":"title-6","text":"Hormuz stress lifts average inflation by 1.31 percentage points","textPreview":"Hormuz stress lifts average inflation by 1.31 percentage points","textChars":63,"textLines":1,"bbox":[58,36,1158,64]}
+{"kind":"shape","id":"sh/ehw3i9sz","slide":6,"name":"title-rule-6","bbox":[58,108,1164,0]}
+{"kind":"textbox","id":"sh/sfelgjat","slide":6,"name":"hormuz-assumptions","text":"OFFICIAL SHOCK\n\nBrent +55%\nBDI −30%\nFood basket +18%","textPreview":"OFFICIAL SHOCK |  | Brent +55% | BDI −30% | Food basket +18%","textChars":52,"textLines":5,"bbox":[875,165,300,175]}
+{"kind":"shape","id":"sh/tgn2p4be","slide":6,"name":"metric-6.65%-900","bbox":[900,380,250,148]}
+{"kind":"textbox","id":"sh/6dc3e9sn","slide":6,"name":"metric-value-6.65%-900","text":"6.65%","textPreview":"6.65%","textChars":5,"textLines":1,"bbox":[922,404,206,56]}
+{"kind":"textbox","id":"sh/re5knet8","slide":6,"name":"metric-label-6.65%-900","text":"SARIMA peak","textPreview":"SARIMA peak","textChars":11,"textLines":1,"bbox":[922,468,206,42]}
+{"kind":"textbox","id":"sh/4bulczax","slide":6,"name":"lstm-peak","text":"LSTM peak 7.23%","textPreview":"LSTM peak 7.23%","textChars":15,"textLines":1,"bbox":[895,555,260,48]}
+{"kind":"textbox","id":"sh/5c32l4b2","slide":6,"name":"source-6","text":"Mandatory scenario · Common empirical overlay · 400 block bootstraps","textPreview":"Mandatory scenario · Common empirical overlay · 400 block bootstraps","textChars":68,"textLines":1,"bbox":[58,675,1040,20]}
+{"kind":"textbox","id":"sh/xo7a9oru","slide":6,"name":"number-6","text":"6","textPreview":"6","textChars":1,"textLines":1,"bbox":[1165,675,55,20]}
+{"kind":"image","id":"im/epsj6dsr","slide":6,"name":"","alt":"Hormuz stress forecasts with uncertainty for Index SARIMA and LSTM","bbox":[45,126,790,515]}
+{"kind":"notes","id":"nt/6ssjbg","slide":6,"text":"Explain that neither Phase 1 model natively consumes future macro paths. Each produces a genuine baseline, then the same historically calibrated overlay is applied. This preserves model comparison fairness.\n\n[Sources]\nOfficial Hackathon Guide, p. 9\nRepository: output/scenario_hormuz.csv; src/scenarios.py"}
+{"kind":"slide","id":"sl/jla5ex","slide":7,"title":"A regional staple shock is the more severe scenario","textShapes":7}
+{"kind":"textbox","id":"sh/9cf2d0ri","slide":7,"name":"title-7","text":"A regional staple shock is the more severe scenario","textPreview":"A regional staple shock is the more severe scenario","textChars":51,"textLines":1,"bbox":[58,36,1158,64]}
+{"kind":"shape","id":"sh/m9o3258r","slide":7,"name":"title-rule-7","bbox":[58,108,1164,0]}
+{"kind":"textbox","id":"sh/wzql8fqt","slide":7,"name":"drought-assumptions","text":"SELF-DESIGNED\n\nFood basket +25%\nBrent +10%\nBDI +5%","textPreview":"SELF-DESIGNED |  | Food basket +25% | Brent +10% | BDI +5%","textChars":50,"textLines":5,"bbox":[875,165,300,175]}
+{"kind":"shape","id":"sh/h0zmhkre","slide":7,"name":"metric-+1.81 pp-900","bbox":[900,380,250,148]}
+{"kind":"textbox","id":"sh/ux836583","slide":7,"name":"metric-value-+1.81 pp-900","text":"+1.81 pp","textPreview":"+1.81 pp","textChars":8,"textLines":1,"bbox":[922,404,206,56]}
+{"kind":"textbox","id":"sh/vyhkfa9o","slide":7,"name":"metric-label-+1.81 pp-900","text":"Mean overlay","textPreview":"Mean overlay","textChars":12,"textLines":1,"bbox":[922,468,206,42]}
+{"kind":"textbox","id":"sh/c3mlwvqp","slide":7,"name":"drought-peak","text":"Peak: 7.42–7.72%","textPreview":"Peak: 7.42–7.72%","textChars":16,"textLines":1,"bbox":[885,555,290,48]}
+{"kind":"textbox","id":"sh/x4v25gra","slide":7,"name":"source-7","text":"Southern African drought and staple-price stress","textPreview":"Southern African drought and staple-price stress","textChars":48,"textLines":1,"bbox":[58,675,1040,20]}
+{"kind":"textbox","id":"sh/hgf6xszm","slide":7,"name":"number-7","text":"7","textPreview":"7","textChars":1,"textLines":1,"bbox":[1165,675,55,20]}
+{"kind":"image","id":"im/ix4jqhcn","slide":7,"name":"","alt":"Regional drought stress forecasts with uncertainty for both models","bbox":[45,126,790,515]}
+{"kind":"notes","id":"nt/jla5ex","slide":7,"text":"The drought case is stronger because the food shock is larger and the bridge assigns most conditional historical pass-through to the global food basket. State that the scenario is quantified, not a claim about a specific future drought probability.\n\n[Sources]\nRepository: output/scenario_regional_drought.csv; output/phase2_results.json"}
+{"kind":"slide","id":"sl/qc0ol2","slide":8,"title":"Staple prices dominate the bridge’s conditional sensitivity","textShapes":5}
+{"kind":"textbox","id":"sh/r69cje1w","slide":8,"name":"title-8","text":"Staple prices dominate the bridge’s conditional sensitivity","textPreview":"Staple prices dominate the bridge’s conditional sensitivity","textChars":59,"textLines":1,"bbox":[58,36,1158,64]}
+{"kind":"shape","id":"sh/s7idsjih","slide":8,"name":"title-rule-8","bbox":[58,108,1164,0]}
+{"kind":"shape","id":"sh/i1gvmp0f","slide":8,"name":"method-boundary","bbox":[885,150,310,405]}
+{"kind":"textbox","id":"sh/32pcfu10","slide":8,"name":"method-boundary-copy","text":"METHOD BOUNDARY\n\nThe bridge is associative—not causal.\n\nPositive ridge shrinkage can set weak conditional effects to zero.\n\nA flat Brent or BDI line does not mean those channels are economically irrelevant.","textPreview":"METHOD BOUNDARY |  | The bridge is associative—not causal. |  | Positive ridge shrinkage can set weak conditional effects to zero. |  | A...","textChars":206,"textLines":7,"bbox":[915,182,250,335]}
+{"kind":"textbox","id":"sh/43ydozil","slide":8,"name":"food-range","text":"Food shock +5% → +35% raises the mean overlay from 0.36 pp to 2.54 pp.","textPreview":"Food shock +5% → +35% raises the mean overlay from 0.36 pp to 2.54 pp.","textChars":70,"textLines":1,"bbox":[92,585,720,60]}
+{"kind":"textbox","id":"sh/54ruh4j6","slide":8,"name":"source-8","text":"One-way sensitivity · Other official assumptions held fixed","textPreview":"One-way sensitivity · Other official assumptions held fixed","textChars":59,"textLines":1,"bbox":[58,675,1040,20]}
+{"kind":"textbox","id":"sh/udgbip0j","slide":8,"name":"number-8","text":"8","textPreview":"8","textChars":1,"textLines":1,"bbox":[1165,675,55,20]}
+{"kind":"image","id":"im/kvi14nqt","slide":8,"name":"","alt":"One-way sensitivity of mean inflation effect to BDI, Brent and food shocks","bbox":[55,145,790,420]}
+{"kind":"notes","id":"nt/qc0ol2","slide":8,"text":"This is a likely adversarial question. Explain that after controlling for index persistence and food prices, regularization leaves little independent historical signal for Brent and BDI. Be explicit that omitted channels and collinearity remain limitations.\n\n[Sources]\nRepository: output/scenario_sensitivity.csv; src/scenarios.py"}
+{"kind":"slide","id":"sl/co28fh","slide":9,"title":"Pre-authorise P319m; release it only when observable triggers fire","textShapes":14}
+{"kind":"textbox","id":"sh/gzml0fap","slide":9,"name":"title-9","text":"Pre-authorise P319m; release it only when observable triggers fire","textPreview":"Pre-authorise P319m; release it only when observable triggers fire","textChars":66,"textLines":1,"bbox":[58,36,1158,64]}
+{"kind":"shape","id":"sh/fydk7at4","slide":9,"name":"title-rule-9","bbox":[58,108,1164,0]}
+{"kind":"textbox","id":"sh/ud43y5cj","slide":9,"name":"policy-intro","text":"A staged package protects purchasing power and school nutrition without pretending the forecast is certain.","textPreview":"A staged package protects purchasing power and school nutrition without pretending the forecast is certain.","textChars":107,"textLines":1,"bbox":[60,125,1160,56]}
+{"kind":"shape","id":"sh/p4fmdkb6","slide":9,"name":"policy-0","bbox":[58,235,360,300]}
+{"kind":"textbox","id":"sh/436l4fal","slide":9,"name":"policy-value-0","text":"P99m","textPreview":"P99m","textChars":4,"textLines":1,"bbox":[86,270,304,64]}
+{"kind":"textbox","id":"sh/32x4batg","slide":9,"name":"policy-name-0","text":"TARGETED TOP-UP","textPreview":"TARGETED TOP-UP","textChars":15,"textLines":1,"bbox":[86,352,304,38]}
+{"kind":"textbox","id":"sh/21o325sv","slide":9,"name":"policy-output-0","text":"50,000 households\n300,000 household-months","textPreview":"50,000 households | 300,000 household-months","textChars":42,"textLines":2,"bbox":[86,415,304,85]}
+{"kind":"shape","id":"sh/58b21gb2","slide":9,"name":"policy-1","bbox":[463,235,360,300]}
+{"kind":"textbox","id":"sh/k72lsvuh","slide":9,"name":"policy-value-1","text":"P120m","textPreview":"P120m","textChars":5,"textLines":1,"bbox":[491,270,304,64]}
+{"kind":"textbox","id":"sh/udwzy9sr","slide":9,"name":"policy-name-1","text":"STAPLE FACILITY","textPreview":"STAPLE FACILITY","textChars":15,"textLines":1,"bbox":[491,352,304,38]}
+{"kind":"textbox","id":"sh/fe5gre9c","slide":9,"name":"policy-output-1","text":"Revolving procurement\n10,000-tonne planning capacity","textPreview":"Revolving procurement | 10,000-tonne planning capacity","textChars":52,"textLines":2,"bbox":[491,415,304,85]}
+{"kind":"shape","id":"sh/gfeh0jax","slide":9,"name":"policy-2","bbox":[868,235,360,300]}
+{"kind":"textbox","id":"sh/1gnytori","slide":9,"name":"policy-value-2","text":"P100m","textPreview":"P100m","textChars":5,"textLines":1,"bbox":[896,270,304,64]}
+{"kind":"textbox","id":"sh/21wz2tsn","slide":9,"name":"policy-name-2","text":"SCHOOL MEALS","textPreview":"SCHOOL MEALS","textChars":12,"textLines":1,"bbox":[896,352,304,38]}
+{"kind":"textbox","id":"sh/325gvy98","slide":9,"name":"policy-output-2","text":"≈400,000 learners\n72m meal-days protected","textPreview":"≈400,000 learners | 72m meal-days protected","textChars":41,"textLines":2,"bbox":[896,415,304,85]}
+{"kind":"textbox","id":"sh/o3yh4jat","slide":9,"name":"cost-boundary","text":"Planning envelopes—not tender prices. Validate lists, supplier capacity and unit costs before commitment.","textPreview":"Planning envelopes—not tender prices. Validate lists, supplier capacity and unit costs before commitment.","textChars":105,"textLines":1,"bbox":[125,585,1030,45]}
+{"kind":"textbox","id":"sh/p47yxore","slide":9,"name":"source-9","text":"Direct temporary programmes P199m + revolving facility P120m","textPreview":"Direct temporary programmes P199m + revolving facility P120m","textChars":60,"textLines":1,"bbox":[58,675,1040,20]}
+{"kind":"textbox","id":"sh/q5gz6tsz","slide":9,"name":"number-9","text":"9","textPreview":"9","textChars":1,"textLines":1,"bbox":[1165,675,55,20]}
+{"kind":"notes","id":"nt/co28fh","slide":9,"text":"Walk through the arithmetic, not just the totals. The projected impacts are auditable operational outputs, not invented claims about dropout or malnutrition elasticities.\n\n[Sources]\nRepository: output/pdf/phase2_policy_brief.pdf\nBotswana DailyNews/BOPA: 2026 school-feeding allocation and learner coverage"}
+{"kind":"slide","id":"sl/trc678","slide":10,"title":"Triggers, human review and public reporting control deployment","textShapes":13}
+{"kind":"textbox","id":"sh/y9ofu1sv","slide":10,"name":"title-10","text":"Triggers, human review and public reporting control deployment","textPreview":"Triggers, human review and public reporting control deployment","textChars":62,"textLines":1,"bbox":[58,36,1158,64]}
+{"kind":"shape","id":"sh/lczy5grm","slide":10,"name":"title-rule-10","bbox":[58,108,1164,0]}
+{"kind":"textbox","id":"sh/kb6xwbq1","slide":10,"name":"stage-label-0","text":"WATCH","textPreview":"WATCH","textChars":5,"textLines":1,"bbox":[75,180,290,35]}
+{"kind":"textbox","id":"sh/7ehg769s","slide":10,"name":"stage-value-0","text":"Below 6%","textPreview":"Below 6%","textChars":8,"textLines":1,"bbox":[75,235,300,60]}
+{"kind":"textbox","id":"sh/md8fyl87","slide":10,"name":"stage-copy-0","text":"Weekly markets + forecasts\nNo fiscal release","textPreview":"Weekly markets + forecasts | No fiscal release","textChars":44,"textLines":2,"bbox":[75,315,315,100]}
+{"kind":"shape","id":"sh/9gzy9gry","slide":10,"name":"stage-line-0","bbox":[375,260,85,0]}
+{"kind":"textbox","id":"sh/8fqx0bqd","slide":10,"name":"stage-label-1","text":"PREPARE","textPreview":"PREPARE","textChars":7,"textLines":1,"bbox":[480,180,290,35]}
+{"kind":"textbox","id":"sh/nidwvm98","slide":10,"name":"stage-value-1","text":"Above 6% × 2","textPreview":"Above 6% × 2","textChars":12,"textLines":1,"bbox":[480,235,300,60]}
+{"kind":"textbox","id":"sh/2h4fmhs3","slide":10,"name":"stage-copy-1","text":"Verify lists, stocks\nand suppliers","textPreview":"Verify lists, stocks | and suppliers","textChars":34,"textLines":2,"bbox":[480,315,315,100]}
+{"kind":"shape","id":"sh/0rqpcbex","slide":10,"name":"stage-line-1","bbox":[780,260,85,0]}
+{"kind":"textbox","id":"sh/lsz65gvi","slide":10,"name":"stage-label-2","text":"ACTIVATE","textPreview":"ACTIVATE","textChars":8,"textLines":1,"bbox":[885,180,290,35]}
+{"kind":"textbox","id":"sh/y587a1w7","slide":10,"name":"stage-value-2","text":"Above 6% × 3","textPreview":"Above 6% × 3","textChars":12,"textLines":1,"bbox":[885,235,300,60]}
+{"kind":"textbox","id":"sh/z6ho36dc","slide":10,"name":"stage-copy-2","text":"Release targeted tranches\nor upper bound >10% + disruption","textPreview":"Release targeted tranches | or upper bound >10% + disruption","textChars":58,"textLines":2,"bbox":[885,315,315,100]}
+{"kind":"shape","id":"sh/8vapgbe9","slide":10,"name":"governance","bbox":[75,475,1120,125]}
+{"kind":"textbox","id":"sh/9wj69gvu","slide":10,"name":"governance-copy","text":"Aggregate forecasts only · beneficiary identifiers stay outside the model repo · fairness monitoring by district · named human override · published contracts and model versions","textPreview":"Aggregate forecasts only · beneficiary identifiers stay outside the model repo · fairness monitoring by district · named human override ·...","textChars":176,"textLines":1,"bbox":[108,505,1055,72]}
+{"kind":"textbox","id":"sh/mts7elw3","slide":10,"name":"source-10","text":"Forecasts trigger review—not automatic benefit denial or payment","textPreview":"Forecasts trigger review—not automatic benefit denial or payment","textChars":64,"textLines":1,"bbox":[58,675,1040,20]}
+{"kind":"textbox","id":"sh/nu1o76do","slide":10,"name":"number-10","text":"10","textPreview":"10","textChars":2,"textLines":1,"bbox":[1165,675,55,20]}
+{"kind":"notes","id":"nt/trc678","slide":10,"text":"Emphasize human-in-the-loop governance. The forecasting system never ranks individuals. Programme eligibility remains a lawful administrative decision with an appeal path.\n\n[Sources]\nRepository: output/pdf/phase2_policy_brief.pdf\nBank of Botswana medium-term objective framework"}
+{"kind":"slide","id":"sl/i90a5d","slide":11,"title":"The full live workflow runs both models in about 37 seconds","textShapes":16}
+{"kind":"textbox","id":"sh/edgfqdwn","slide":11,"name":"title-11","text":"The full live workflow runs both models in about 37 seconds","textPreview":"The full live workflow runs both models in about 37 seconds","textChars":59,"textLines":1,"bbox":[58,36,1158,64]}
+{"kind":"shape","id":"sh/1g7ylsvy","slide":11,"name":"title-rule-11","bbox":[58,108,1164,0]}
+{"kind":"textbox","id":"sh/0fyxsnet","slide":11,"name":"command","text":".venv\\Scripts\\python run_live_demo.py","textPreview":".venv\\Scripts\\python run_live_demo.py","textChars":37,"textLines":1,"bbox":[90,150,1100,78]}
+{"kind":"textbox","id":"sh/ni9gnid4","slide":11,"name":"check-number-0","text":"01","textPreview":"01","textChars":2,"textLines":1,"bbox":[140,270,60,38]}
+{"kind":"textbox","id":"sh/mh0fuxwj","slide":11,"name":"check-copy-0","text":"Load and validate 32-feature monthly panel","textPreview":"Load and validate 32-feature monthly panel","textChars":42,"textLines":1,"bbox":[230,270,870,42]}
+{"kind":"textbox","id":"sh/9krypsva","slide":11,"name":"check-number-1","text":"02","textPreview":"02","textChars":2,"textLines":1,"bbox":[140,332,60,38]}
+{"kind":"textbox","id":"sh/ojixwnep","slide":11,"name":"check-copy-1","text":"Fit Index SARIMA and direct LSTM","textPreview":"Fit Index SARIMA and direct LSTM","textChars":32,"textLines":1,"bbox":[230,332,870,42]}
+{"kind":"textbox","id":"sh/3m5gbyd0","slide":11,"name":"check-number-2","text":"03","textPreview":"03","textChars":2,"textLines":1,"bbox":[140,394,60,38]}
+{"kind":"textbox","id":"sh/2lwfitwf","slide":11,"name":"check-copy-2","text":"Generate 95% baseline intervals","textPreview":"Generate 95% baseline intervals","textChars":31,"textLines":1,"bbox":[230,394,870,42]}
+{"kind":"textbox","id":"sh/cnu5o361","slide":11,"name":"check-number-3","text":"04","textPreview":"04","textChars":2,"textLines":1,"bbox":[140,456,60,38]}
+{"kind":"textbox","id":"sh/do36x87m","slide":11,"name":"check-copy-3","text":"Run both scenarios and sensitivity grid","textPreview":"Run both scenarios and sensitivity grid","textChars":39,"textLines":1,"bbox":[230,456,870,42]}
+{"kind":"textbox","id":"sh/qlcnmdov","slide":11,"name":"check-number-4","text":"05","textPreview":"05","textChars":2,"textLines":1,"bbox":[140,518,60,38]}
+{"kind":"textbox","id":"sh/rmlovypg","slide":11,"name":"check-copy-4","text":"Print mandatory-scenario summary","textPreview":"Print mandatory-scenario summary","textChars":32,"textLines":1,"bbox":[230,518,870,42]}
+{"kind":"shape","id":"sh/0re5sn6x","slide":11,"name":"metric-6 / 6-925","bbox":[925,480,250,148]}
+{"kind":"textbox","id":"sh/1sn61s7i","slide":11,"name":"metric-value-6 / 6-925","text":"6 / 6","textPreview":"6 / 6","textChars":5,"textLines":1,"bbox":[947,504,206,56]}
+{"kind":"textbox","id":"sh/epwnqdo7","slide":11,"name":"metric-label-6 / 6-925","text":"Tests passing","textPreview":"Tests passing","textChars":13,"textLines":1,"bbox":[947,568,206,42]}
+{"kind":"textbox","id":"sh/zq5ozipc","slide":11,"name":"source-11","text":"Pinned dependencies · clean README commands · deterministic seed","textPreview":"Pinned dependencies · clean README commands · deterministic seed","textChars":64,"textLines":1,"bbox":[58,675,1040,20]}
+{"kind":"textbox","id":"sh/gva5gj6t","slide":11,"name":"number-11","text":"11","textPreview":"11","textChars":2,"textLines":1,"bbox":[1165,675,55,20]}
+{"kind":"notes","id":"nt/i90a5d","slide":11,"text":"Run the command. While it executes, explain what each stage is doing. If installation is already complete, the workflow takes about 37 seconds on the development laptop.\n\n[Sources]\nRepository: run_live_demo.py; tests/test_pipeline.py; requirements.txt"}
+{"kind":"slide","id":"sl/l2r2zd","slide":12,"title":"DECISION","textShapes":6}
+{"kind":"textbox","id":"sh/ih8ja9wn","slide":12,"name":"close-eyebrow","text":"DECISION","textPreview":"DECISION","textChars":8,"textLines":1,"bbox":[60,52,250,35]}
+{"kind":"textbox","id":"sh/5kzilove","slide":12,"name":"close-title","text":"Use the forecast as an early-warning trigger—not an automatic policy machine.","textPreview":"Use the forecast as an early-warning trigger—not an automatic policy machine.","textChars":77,"textLines":1,"bbox":[60,140,1040,230]}
+{"kind":"textbox","id":"sh/4jq1cjet","slide":12,"name":"close-points","text":"1. Trust the simpler winner.\n2. Stress both baselines transparently.\n3. Protect households and learners in measured tranches.","textPreview":"1. Trust the simpler winner. | 2. Stress both baselines transparently. | 3. Protect households and learners in measured tranches.","textChars":125,"textLines":3,"bbox":[62,430,900,150]}
+{"kind":"shape","id":"sh/rmh0nydk","slide":12,"name":"qa-box","bbox":[1010,430,180,150]}
+{"kind":"textbox","id":"sh/6l8jetwz","slide":12,"name":"qa-text","text":"Q&A","textPreview":"Q&A","textChars":3,"textLines":1,"bbox":[1035,472,130,62]}
+{"kind":"textbox","id":"sh/tojip8va","slide":12,"name":"source-12","text":"Model evidence → scenario ranges → accountable action","textPreview":"Model evidence → scenario ranges → accountable action","textChars":53,"textLines":1,"bbox":[58,675,1040,20]}
+{"kind":"textbox","id":"sh/sna1g3e5","slide":12,"name":"number-12","text":"12","textPreview":"12","textChars":2,"textLines":1,"bbox":[1165,675,55,20]}
+{"kind":"notes","id":"nt/l2r2zd","slide":12,"text":"Close by resolving the opening: the best use of the model is not automatic spending. It is faster, evidence-based preparation with explicit uncertainty and accountable human decisions. Invite adversarial questions.\n\n[Sources]\nRepository: phase2 scenario report and policy brief"}
