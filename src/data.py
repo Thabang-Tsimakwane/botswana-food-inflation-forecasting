@@ -14,6 +14,12 @@ def _month(df):
 def load_monthly_features(data_dir: Path):
     """Merge all five sources; forward filling never imports future information."""
     bdi = _month(pd.read_csv(data_dir / "01_baltic_dry_index_daily.csv"))
+    # Three identical trading-day rows are duplicated in the supplied file.
+    # Remove exact duplicates before returns and monthly counts are calculated so
+    # those days do not receive extra weight.
+    bdi = bdi.drop_duplicates(
+        subset=["Date", "BDI_Close", "BDI_High", "BDI_Low"]
+    ).sort_values("Date")
     bdi["daily_return"] = bdi["BDI_Close"].replace(0, np.nan).pct_change(fill_method=None)
     bdi["extreme"] = bdi["daily_return"].abs().gt(0.03).astype(float)
     bm = bdi.groupby("year_month").agg(
@@ -50,11 +56,16 @@ def load_monthly_features(data_dir: Path):
             raise ValueError("Archived Pink Sheet must end at 2023M11")
         ext["Date"] = pd.to_datetime(ext["Date"].str.replace("M", "-"), format="%Y-%m")
         ext = ext.set_index("Date").sort_index()
+        ext.columns = [str(column).strip() for column in ext.columns]
         selected = ["Maize", "Sorghum", "Rice, Thai 5%", "Wheat, US SRW", "Palm oil",
                     "Soybeans", "Sugar, world", "DAP", "Urea", "Potassium chloride **"]
         ext = ext[[c for c in selected if c in ext]].replace("…", np.nan).apply(pd.to_numeric, errors="coerce")
         ext.columns = ["WB_" + c.replace(" ", "_").replace(",", "").replace("*", "") for c in ext]
         ext = pd.concat([ext, ext.pct_change(12, fill_method=None).add_suffix("_yoy") * 100], axis=1)
+        # Stable policy-facing aliases decouple the model contract from the
+        # World Bank workbook's variety-specific labels.
+        ext["WB_Wheat_yoy"] = ext["WB_Wheat_US_SRW_yoy"]
+        ext["WB_Rice_yoy"] = ext["WB_Rice_Thai_5%_yoy"]
         frame = frame.join(ext, how="left")
     frame = frame.sort_index().loc["2001-01-01":"2023-12-01"].ffill().dropna()
     if frame.index.max() != pd.Timestamp("2023-12-01") or TARGET not in frame:

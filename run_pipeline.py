@@ -1,7 +1,8 @@
-"""Train the two hackathon models: Index SARIMA and LSTM only.
+"""Train the hackathon models: exogenous SARIMAX (Option A) and LSTM.
 
-SARIMA is the classical approach. LSTM is the deep-learning approach and uses
-the integrated feature panel. This script never overwrites predictions.csv.
+SARIMAX is the classical approach with exogenous import-cost drivers.
+LSTM is the deep-learning approach using the integrated feature panel.
+This script never overwrites predictions.csv.
 """
 from pathlib import Path
 import json
@@ -14,11 +15,10 @@ import numpy as np
 import pandas as pd
 from statsmodels.api import OLS, add_constant
 from statsmodels.graphics.tsaplots import plot_acf
-from statsmodels.tsa.statespace.sarimax import SARIMAX
 from statsmodels.tsa.stattools import grangercausalitytests
 
 from src.data import load_monthly_features, make_direct_windows, TARGET
-from src.models import LSTMDirect, metrics
+from src.models import LSTMDirect, SARIMAXExogenous, metrics
 
 ROOT = Path(__file__).parent
 OUT, FIG = ROOT / "output", ROOT / "output" / "figures"
@@ -32,16 +32,108 @@ if train.sum() < 100 or val.sum() < 10:
     raise RuntimeError("Unexpected chronological split")
 
 
-def sarima_forecast(origin):
-    """Forecast item 23013 and convert it exactly to YoY item 23014."""
-    index = frame.loc[:origin, "FAO_23013"].dropna()
+IMPORT_COST_FEATURES = [
+    "BDI_mean", "BDI_std", "BDI_range", "BDI_extreme_days", "BDI_momentum_3m",
+    "Brent_USD_per_barrel", "policy_rate", "WB_Maize_yoy", "WB_Wheat_yoy",
+    "WB_Rice_yoy", "WB_Palm_oil_yoy", "WB_Soybeans_yoy",
+]
+
+
+def sarimax_forecast(
+    origin: pd.Timestamp,
+    order: tuple[int, int, int],
+    seasonal_order: tuple[int, int, int, int],
+    exog_columns: tuple[str, ...],
+) -> np.ndarray:
+    """Forecast the price index using only drivers observed by ``origin``.
+
+    The future exogenous matrix is created by repeating the final row at the
+    origin. The method therefore makes no assumptions using realised driver
+    values from the forecast horizon.
+    """
+    history = frame.loc[:origin]
+    index = history["FAO_23013"].dropna()
     prior = index.iloc[-12:].to_numpy()
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        fit = SARIMAX(index, order=(1, 1, 1), seasonal_order=(0, 1, 1, 12),
-                      enforce_stationarity=False,
-                      enforce_invertibility=False).fit(disp=False, maxiter=200)
-    return 100 * (np.asarray(fit.forecast(12)) / prior - 1)
+        model = SARIMAXExogenous(order, seasonal_order, exog_columns).fit(
+            index, history.loc[index.index, list(exog_columns)]
+        )
+    return 100 * (model.forecast_last_known(12) / prior - 1)
+
+
+def select_sarimax() -> tuple[
+    tuple[int, int, int], tuple[int, int, int, int], tuple[str, ...], pd.DataFrame
+]:
+    """Select orders and an exogenous subset on pre-2023 rolling origins."""
+    shipping = tuple(IMPORT_COST_FEATURES[:5])
+    commodities = tuple(IMPORT_COST_FEATURES[7:])
+    subsets = {
+        "shipping_level": ("BDI_mean",),
+        "core": ("BDI_mean", "Brent_USD_per_barrel", "policy_rate"),
+        "commodities": commodities,
+        "core_food": (
+            "BDI_mean", "Brent_USD_per_barrel", "policy_rate",
+            "WB_Maize_yoy", "WB_Wheat_yoy", "WB_Rice_yoy",
+            "WB_Palm_oil_yoy", "WB_Soybeans_yoy",
+        ),
+        "shipping_food": shipping + commodities,
+        "all_drivers": tuple(IMPORT_COST_FEATURES),
+    }
+    orders = ((0, 1, 1), (1, 1, 0), (1, 1, 1))
+    seasonal_orders = ((0, 1, 1, 12), (1, 1, 0, 12), (1, 1, 1, 12))
+    origins_grid = (pd.Timestamp("2020-12-01"), pd.Timestamp("2021-12-01"))
+    rows: list[dict[str, object]] = []
+    for subset_name, columns in subsets.items():
+        for order in orders:
+            for seasonal_order in seasonal_orders:
+                fold_rmse: list[float] = []
+                try:
+                    for origin in origins_grid:
+                        predicted = sarimax_forecast(
+                            origin, order, seasonal_order, columns
+                        )
+                        start = frame.index.get_loc(origin) + 1
+                        actual = frame[TARGET].iloc[start:start + 12].to_numpy()
+                        fold_rmse.append(metrics(actual, predicted)["rmse"])
+                    score = float(np.mean(fold_rmse))
+                except (ValueError, np.linalg.LinAlgError):
+                    score = float("inf")
+                rows.append({
+                    "subset": subset_name,
+                    "order": repr(order),
+                    "seasonal_order": repr(seasonal_order),
+                    "validation_rmse": score,
+                    "features": "|".join(columns),
+                })
+    grid = pd.DataFrame(rows).sort_values("validation_rmse").reset_index(drop=True)
+    # Phase 2 stationarity diagnostics pre-specified seasonal MA(1). Other
+    # seasonal structures are retained in the grid as sensitivity checks, but
+    # cannot override that decision after viewing later forecast performance.
+    eligible = grid[
+        grid["seasonal_order"] == repr((0, 1, 1, 12))
+    ].sort_values("validation_rmse")
+    winner = eligible.iloc[0]
+    selected_order = tuple(int(v) for v in winner["order"].strip("()").split(","))
+    selected_seasonal = tuple(
+        int(v) for v in winner["seasonal_order"].strip("()").split(",")
+    )
+    selected_features = tuple(str(winner["features"]).split("|"))
+    return selected_order, selected_seasonal, selected_features, grid
+
+
+sarimax_order, sarimax_seasonal_order, sarimax_features, sarimax_grid = (
+    select_sarimax()
+)
+sarimax_grid.to_csv(OUT / "sarimax_grid_search.csv", index=False)
+sarimax_selection_rmse = float(
+    sarimax_grid.loc[
+        (sarimax_grid["order"] == repr(sarimax_order))
+        & (sarimax_grid["seasonal_order"] == repr(sarimax_seasonal_order))
+        & (sarimax_grid["features"] == "|".join(sarimax_features)),
+        "validation_rmse",
+    ].iloc[0]
+)
 
 
 index_values = frame["FAO_23013"].to_numpy(float)
@@ -73,28 +165,38 @@ dates23 = pd.date_range("2023-01-01", periods=12, freq="MS")
 actual23 = y[idx]
 lstm23_level = last_index[idx] * np.exp(lstm.predict(x[idx:idx + 1])[0])
 lstm23 = 100 * (lstm23_level / prior_index[idx] - 1)
-sarima23 = sarima_forecast(pd.Timestamp("2022-12-01"))
+sarimax23 = sarimax_forecast(
+    pd.Timestamp("2022-12-01"),
+    sarimax_order,
+    sarimax_seasonal_order,
+    sarimax_features,
+)
 
 
 dates24 = pd.date_range("2024-01-01", periods=12, freq="MS")
-sarima24 = sarima_forecast(pd.Timestamp("2023-12-01"))
+sarimax24 = sarimax_forecast(
+    pd.Timestamp("2023-12-01"),
+    sarimax_order,
+    sarimax_seasonal_order,
+    sarimax_features,
+)
 future_growth = lstm.predict(frame.to_numpy(dtype=np.float32)[None, -24:])[0]
 lstm24_level = index_values[-1] * np.exp(future_growth)
 lstm24 = 100 * (lstm24_level / index_values[-12:] - 1)
 pd.DataFrame({"year_month": dates24.strftime("%Y-%m"),
-              "index_sarima": sarima24, "lstm": lstm24}).to_csv(
+              "sarimax_exogenous": sarimax24, "lstm": lstm24}).to_csv(
                   OUT / "model_forecasts.csv", index=False)
 pd.DataFrame({"year_month": dates24.strftime("%Y-%m"),
               "forecast": lstm24.round(4)}).to_csv(
                   OUT / "lstm_candidate_predictions.csv", index=False)
 pd.DataFrame({"year_month": dates23.strftime("%Y-%m"), "actual": actual23,
-              "index_sarima": sarima23, "lstm": lstm23}).to_csv(
+              "sarimax_exogenous": sarimax23, "lstm": lstm23}).to_csv(
                   OUT / "model_validation_2023.csv", index=False)
 
 plt.style.use("seaborn-v0_8-whitegrid")
 fig, ax = plt.subplots(figsize=(9, 4.8))
 ax.plot(dates23, actual23, "o-", label="Actual", lw=2)
-ax.plot(dates23, sarima23, "s--", label="Index SARIMA")
+ax.plot(dates23, sarimax23, "s--", label="Import-cost SARIMAX")
 ax.plot(dates23, lstm23, "o--", label="LSTM")
 ax.set(title="Common held-out 2023 model comparison",
        ylabel="Food inflation (% YoY)", xlabel="Month")
@@ -102,7 +204,9 @@ ax.legend(); fig.autofmt_xdate(); fig.tight_layout()
 fig.savefig(FIG / "comparison_2023_models.png", dpi=180); plt.close(fig)
 
 fig, axes = plt.subplots(2, 2, figsize=(10, 7))
-for row, (name, pred) in enumerate((("Index SARIMA", sarima23), ("LSTM", lstm23))):
+for row, (name, pred) in enumerate(
+    (("Import-cost SARIMAX", sarimax23), ("LSTM", lstm23))
+):
     residual = actual23 - np.asarray(pred)
     axes[row, 0].plot(dates23, residual, "o-")
     axes[row, 0].axhline(0, color="black", linewidth=.8)
@@ -112,7 +216,7 @@ for row, (name, pred) in enumerate((("Index SARIMA", sarima23), ("LSTM", lstm23)
 fig.tight_layout(); fig.savefig(FIG / "residual_diagnostics.png", dpi=180); plt.close(fig)
 
 fig, ax = plt.subplots(figsize=(9, 4.8))
-ax.plot(dates24, sarima24, "s-", label="Index SARIMA", lw=2.5)
+ax.plot(dates24, sarimax24, "s-", label="Import-cost SARIMAX", lw=2.5)
 ax.plot(dates24, lstm24, "o--", label="LSTM")
 ax.set(title="Botswana 2024 blind forecasts", ylabel="Food inflation (% YoY)", xlabel="Month")
 ax.legend(); fig.autofmt_xdate(); fig.tight_layout()
@@ -145,12 +249,24 @@ ax.legend(); fig.tight_layout(); fig.savefig(FIG / "hcp_comovement.png", dpi=180
 plt.close(fig)
 
 result = {
-    "model_pair": {"classical": "index_sarima", "deep_learning": "lstm"},
-    "submitted_model": "index_sarima",
+    "model_pair": {"classical": "sarimax_exogenous", "deep_learning": "lstm"},
+    "submitted_model": "sarimax_exogenous",
     "training_samples": int(train.sum()), "validation_samples": int(val.sum()),
     "lookback": 24, "horizon": 12, "features": list(frame.columns),
-    "scores_2023": {"index_sarima": metrics(actual23, sarima23),
+    "scores_2023": {"sarimax_exogenous": metrics(actual23, sarimax23),
                     "lstm": metrics(actual23, lstm23)},
+    "sarimax_selection": {
+        "order": sarimax_order,
+        "seasonal_order": sarimax_seasonal_order,
+        "features": sarimax_features,
+        "selection_origins": ["2020-12-01", "2021-12-01"],
+        "selection_rmse": sarimax_selection_rmse,
+        "selection_rule": (
+            "pre-specified seasonal MA(1), then minimum rolling RMSE within "
+            "that family; other seasonal orders retained as sensitivity checks"
+        ),
+        "future_exog_policy": "repeat the final observed row at the forecast origin",
+    },
     "lstm_target": "12-step log growth of FAO index 23013, converted exactly to item 23014",
     "lstm_validation": metrics(y[val], lstm_val),
     "lstm_epochs": lstm.epochs_trained, "hcp": hcp,
