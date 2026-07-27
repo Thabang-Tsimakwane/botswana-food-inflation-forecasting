@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest
+      - name: Run tests
+        run: pytest tests/ -v
+      - name: Run pipeline (dry-run validation)
+        run: |
+          python -c "
+          import sys
+          sys.path.insert(0, '.')
+          from src.data import load_monthly_features
+          from pathlib import Path
+          frame = load_monthly_features(Path('data/raw'))
+          print(f'Frame shape: {frame.shape}')
+          print(f'Columns: {list(frame.columns)}')
+          print(f'Date range: {frame.index.min()} to {frame.index.max()}')
+          print('Data loading: OK')
+          "
+      - name: Validate outputs exist
+        run: |
+          test -f output/results.json && echo "results.json exists" || exit 1
+          test -f output/predictions.csv && echo "predictions.csv exists" || exit 1
