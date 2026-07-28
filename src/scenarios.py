@@ -3,6 +3,12 @@
 Classical model: Index SARIMA (univariate, official submission)
 Deep learning model: LSTM (direct multi-horizon)
 Scenario analysis uses SARIMAX with exogenous variables (same SARIMA order) for shock simulation.
+
+Outputs (saved to output_dir):
+- scenario_hormuz.csv, scenario_sa_el_nino.csv: 12-month forecasts with 80%/95% PIs for both models
+- scenario_baseline.csv: Baseline forecasts (no shocks) for both models
+- sensitivity_tornado.csv: ±10%/±20% shock sensitivity for each scenario variable
+- hcp_impact_scenarios.csv: Human capital impact translation (inflation -> stunting -> children)
 """
 from pathlib import Path
 import json
@@ -16,12 +22,25 @@ from src.models import LSTMDirect, metrics
 
 
 def build_scenario_exog(baseline_exog: pd.DataFrame, shocks: dict) -> pd.DataFrame:
-    """Apply percentage shocks to exogenous variables."""
+    """Apply percentage shocks to exogenous variables for scenario simulation.
+    
+    Handles proxy mapping for variables not directly in the SARIMAX exog set:
+    - Brent crude -> WB_Urea_yoy (energy-intensive fertilizer proxy)
+    - FAO index -> WB_Maize_yoy (food commodity proxy)
+    
+    Args:
+        baseline_exog: DataFrame of exogenous variables (historical, aligned with target).
+        shocks: Dict mapping variable name -> percentage shock (e.g., 0.55 for +55%).
+        
+    Returns:
+        Shocked exogenous DataFrame (same shape as input).
+    """
     shocked = baseline_exog.copy()
     for col, pct in shocks.items():
         if col in shocked.columns:
             shocked[col] = shocked[col] * (1 + pct)
         else:
+            # Proxy mapping for variables not in SARIMAX exog set
             proxy_map = {
                 "Brent_USD_per_barrel": "WB_Urea_yoy",
                 "FAO_23013": "WB_Maize_yoy",
@@ -32,7 +51,20 @@ def build_scenario_exog(baseline_exog: pd.DataFrame, shocks: dict) -> pd.DataFra
 
 
 def fit_sarimax_with_exog(target: pd.Series, exog: pd.DataFrame, order=(1, 1, 1), seasonal_order=(0, 1, 1, 12)):
-    """Fit SARIMAX with exogenous variables (same order as Index SARIMA)."""
+    """Fit SARIMAX with exogenous variables (same order as Index SARIMA).
+    
+    Uses (1,1,1) x (0,1,1,12) with no stationarity/invertibility enforcement
+    to match the official Index SARIMA specification.
+    
+    Args:
+        target: Endogenous series (FAO_23013 food price index).
+        exog: Exogenous DataFrame aligned with target.
+        order: ARIMA order (default matches Index SARIMA).
+        seasonal_order: Seasonal ARIMA order (default matches Index SARIMA).
+        
+    Returns:
+        Fitted SARIMAXResults object.
+    """
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         model = SARIMAX(
@@ -53,7 +85,22 @@ def run_scenario(
     horizon: int = 12,
     prior_index: np.ndarray = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Forecast under exogenous shocks with prediction intervals on YoY inflation scale."""
+    """Forecast under exogenous shocks with prediction intervals on YoY inflation scale.
+    
+    Converts SARIMAX index-level forecasts to YoY % change using the exact formula:
+    100 * (forecast_index / prior_12m_index - 1)
+    
+    Args:
+        sarimax_result: Fitted SARIMAXResults object.
+        baseline_exog: Historical exogenous variables (for last-window extraction).
+        shocks: Dict of variable -> percentage shock.
+        horizon: Forecast horizon in months (default 12).
+        prior_index: Last 12 months of FAO_23013 index (denominator for YoY).
+        
+    Returns:
+        Tuple of (mean_forecast, ci80, ci95) all on YoY inflation scale.
+        Each is np.ndarray of shape (horizon,) or (horizon, 2) for CIs.
+    """
     if prior_index is None:
         raise ValueError("prior_index must be provided for YoY conversion")
     shocked_exog = build_scenario_exog(baseline_exog, shocks)
@@ -61,6 +108,7 @@ def run_scenario(
     mean_idx = fc.predicted_mean.values
     ci80_idx = fc.conf_int(alpha=0.2).values
     ci95_idx = fc.conf_int(alpha=0.05).values
+    # Convert index forecasts to YoY inflation: 100 * (forecast / prior_12m - 1)
     mean_infl = 100 * (mean_idx / prior_index - 1)
     ci80_infl = 100 * (ci80_idx / prior_index[:, None] - 1)
     ci95_infl = 100 * (ci95_idx / prior_index[:, None] - 1)
@@ -75,7 +123,23 @@ def sensitivity_tornado(
     prior_index: np.ndarray = None,
     scenario_name: str = "unknown",
 ) -> pd.DataFrame:
-    """Generate sensitivity table: vary each shock ±10%, ±20%."""
+    """Generate sensitivity table: vary each shock ±10%, ±20%.
+    
+    For each shock variable, tests multipliers [0.8, 0.9, 1.1, 1.2] on the base shock.
+    Records peak food inflation (YoY) across the 12-month horizon.
+    
+    Args:
+        sarimax_result: Fitted SARIMAXResults.
+        baseline_exog: Historical exogenous DataFrame.
+        base_shocks: Base shock dictionary for this scenario.
+        horizon: Forecast horizon.
+        prior_index: Last 12 months of FAO_23013 index.
+        scenario_name: Label for output ("hormuz" or "sa_el_nino").
+        
+    Returns:
+        DataFrame with columns: scenario, variable, shock_multiplier, 
+        applied_shock_pct, peak_food_inflation_yoy.
+    """
     rows = []
     for var, base_pct in base_shocks.items():
         for mult in [0.8, 0.9, 1.1, 1.2]:
@@ -94,21 +158,37 @@ def sensitivity_tornado(
 
 
 def translate_to_hcp(scenario_forecast: np.ndarray, baseline_forecast: np.ndarray) -> dict:
-    """Translate food inflation delta to human capital impact via HCP coefficients."""
+    """Translate food inflation delta to human capital impact via HCP coefficients.
+    
+    Pathway: Peak ΔFood Inflation -> Namibia Spillover (β=0.608*, p=0.024) 
+    -> Stunting (elasticity 0.4pp per 1pp food inflation, Ruel et al. 2021) 
+    -> Children Affected (Botswana U5 pop ≈ 200,000).
+    
+    Uses Namibia as primary channel (significant Granger p=0.045, significant coef).
+    SA/Kenya/Zimbabwe coefficients included but not significant channels.
+    
+    Args:
+        scenario_forecast: 12-month YoY forecast under scenario.
+        baseline_forecast: 12-month YoY baseline forecast (no shocks).
+        
+    Returns:
+        Dict with peak delta, Namibia spillover, stunting increase, children affected.
+    """
     delta = scenario_forecast - baseline_forecast
     peak_delta = float(delta.max())
 
+    # HCP coefficients from results.json (Granger + OLS)
     hcp = {
-        "NAM_FAO_CP_23014": 0.608,
-        "ZAF_FAO_CP_23014": 0.168,
-        "KEN_FAO_CP_23014": 0.261,
-        "ZWE_FAO_CP_23014": 0.0001,
+        "NAM_FAO_CP_23014": 0.608,   # Significant (p=0.024), Granger p=0.045
+        "ZAF_FAO_CP_23014": 0.168,   # Not significant (p=0.51), Granger p=0.0004
+        "KEN_FAO_CP_23014": 0.261,   # Significant (p=0.001), Granger p=0.53
+        "ZWE_FAO_CP_23014": 0.0001,  # Null (p=0.96)
     }
 
     nam_spillover = peak_delta * hcp["NAM_FAO_CP_23014"]
-    stunting_elasticity = 0.4
+    stunting_elasticity = 0.4  # 1pp food inflation -> 0.4pp stunting (Ruel et al. 2021)
     additional_stunting_pp = nam_spillover * stunting_elasticity
-    u5_pop = 200_000
+    u5_pop = 200_000  # Botswana under-5 population (UN 2024 est.)
     additional_stunted_children = int(u5_pop * additional_stunting_pp / 100)
 
     return {
@@ -123,12 +203,22 @@ def translate_to_hcp(scenario_forecast: np.ndarray, baseline_forecast: np.ndarra
 def run_lstm_scenario(model: LSTMDirect, frame: pd.DataFrame, shocks: dict, prior_index: np.ndarray, last_window: np.ndarray, horizon: int = 12) -> np.ndarray:
     """Run LSTM scenario by adjusting the last observed window with shock proxies.
     
-    Since LSTM uses a feature window, we adjust the last window's exogenous features
-    based on the shocks. This is an approximation since LSTM doesn't explicitly model
-    exogenous variables in the forecast step.
+    Since LSTM uses a fixed feature window (not explicit exogenous forecasts),
+    we approximate shock effects by perturbing the last window's feature values.
+    This is a heuristic - LSTM doesn't explicitly model exogenous variable paths.
+    
+    Args:
+        model: Trained LSTMDirect model.
+        frame: Full feature DataFrame (for column indexing).
+        shocks: Dict of shock variable -> percentage.
+        prior_index: Last 12 months of FAO_23013 index (for YoY denominator).
+        last_window: Last 24-month feature window [1, 24, n_features].
+        horizon: Forecast horizon (12).
+        
+    Returns:
+        12-month YoY inflation forecast under shocks.
     """
-    # For LSTM, we adjust the last window's exogenous features
-    # The LSTM was trained on the full feature matrix, so we modify the last window
+    # Copy last window to avoid mutating original
     adjusted_window = last_window.copy()
     
     # Map shock variables to feature column indices
@@ -136,10 +226,10 @@ def run_lstm_scenario(model: LSTMDirect, frame: pd.DataFrame, shocks: dict, prio
     for shock_var, pct in shocks.items():
         if shock_var in feature_cols:
             col_idx = feature_cols.index(shock_var)
-            # Apply shock to the last window's values for this feature
+            # Apply shock to entire 24-month window for this feature
             adjusted_window[0, :, col_idx] *= (1 + pct)
         else:
-            # Proxy mapping
+            # Proxy mapping for variables not directly in features
             proxy_map = {
                 "Brent_USD_per_barrel": "WB_Urea_yoy",
                 "FAO_23013": "WB_Maize_yoy",
@@ -157,7 +247,23 @@ def run_lstm_scenario(model: LSTMDirect, frame: pd.DataFrame, shocks: dict, prio
 
 
 def run_all_scenarios(output_dir: Path):
-    """Main entry point: load models, run scenarios, save all outputs."""
+    """Main entry point: load models, run scenarios, save all outputs.
+    
+    Orchestrates the full scenario analysis pipeline:
+    1. Load data and fit Index SARIMA (official univariate model)
+    2. Fit SARIMAX with exogenous variables (for shock simulation)
+    3. Train LSTM (deep learning candidate)
+    4. Run two scenarios: Hormuz closure, SA Port + El Niño
+    5. Generate sensitivity analysis (tornado charts)
+    6. Translate to human capital impact (HCP)
+    7. Save all CSVs to output_dir.
+    
+    Args:
+        output_dir: Path to output directory (e.g., Path("output")).
+        
+    Returns:
+        Dict with classical and deep_learning scenario results.
+    """
     frame = load_monthly_features(Path("data/raw"))
 
     # --- 1. Classical Model: Index SARIMA (official submission) ---
@@ -180,7 +286,7 @@ def run_all_scenarios(output_dir: Path):
     baseline_inflation = 100 * (baseline_index_fc / prior_index - 1)
 
     # --- 2. SARIMAX with exogenous variables for scenario analysis (same order) ---
-    # Use core exogenous variables available in the model
+    # Core exogenous variables available in the feature set
     exog_cols = ["BDI_mean", "Brent_USD_per_barrel", "policy_rate"]
     exog = frame.loc[target_index.index, exog_cols]
     
@@ -205,9 +311,11 @@ def run_all_scenarios(output_dir: Path):
     last_idx = np.asarray(last_idx)
     growth_y = np.log(future_idx / last_idx[:, None]).astype(np.float32)
     
+    # Inner CV to select epoch count
     selector = LSTMDirect(x.shape[-1]).fit(
         x[inner_train], growth_y[inner_train], x[inner_val], growth_y[inner_val],
         epochs=350, patience=35)
+    # Refit on full training set with selected epochs
     lstm_model = LSTMDirect(x.shape[-1]).fit_fixed(x[train], growth_y[train], selector.epochs_trained)
     
     # Last window for LSTM forecasting
@@ -217,18 +325,20 @@ def run_all_scenarios(output_dir: Path):
     lstm_baseline_inflation = 100 * (lstm_future_index / index_vals[-12:] - 1)
 
     # --- Scenario Definitions ---
+    # Mandatory: Strait of Hormuz closure
     hormuz_shocks = {
-        "BDI_mean": -0.30,
-        "WB_Urea_yoy": 0.55,   # Proxy for Brent +55%
-        "WB_Maize_yoy": 0.18,  # Proxy for FAO +18%
+        "BDI_mean": -0.30,        # -30% shipping (tanker rerouting)
+        "WB_Urea_yoy": 0.55,      # Proxy for Brent +55% (energy->fertilizer)
+        "WB_Maize_yoy": 0.18,     # Proxy for FAO +18% (energy->fertilizer->food, 3-6mo lag)
     }
 
+    # Self-designed: SA Port Collapse + El Niño (grounded in 2022-2024 events)
     sa_el_nino_shocks = {
-        "BDI_mean": -0.40,
-        "ZAF_FAO_CP_23014": 0.40,
-        "WB_Maize_yoy": 0.25,
-        "WB_Wheat_yoy": 0.20,
-        "WB_Palm_oil_yoy": 0.15,
+        "BDI_mean": -0.40,               # Durban floods Apr 2022: -40% container throughput
+        "ZAF_FAO_CP_23014": 0.40,        # SA food inflation peak Mar 2023: 14.4% YoY
+        "WB_Maize_yoy": 0.25,            # El Niño 2023/24: SA maize -20%
+        "WB_Wheat_yoy": 0.20,            # SA imports 90% wheat + global tightness
+        "WB_Palm_oil_yoy": 0.15,         # Substitution from maize/wheat shortfall
     }
 
     # --- Run Classical SARIMAX Scenarios ---

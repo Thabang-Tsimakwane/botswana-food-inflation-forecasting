@@ -53,74 +53,75 @@ python run_pipeline.py
 # â†’ output/results.json (comparison metrics + HCP linkage)
 ```
 
-### Run the ETS--SVR hybrid
+### Run Scenario Analysis (Phase 2)
 
 ```bash
-python train_hybrid.py
-# -> output/hybrid_validation_2023.csv, hybrid_ets_svr_predictions.csv
+python run_pipeline.py
+# â†’ output/scenario_hormuz.csv, output/scenario_sa_el_nino.csv
+# â†’ output/scenario_baseline.csv, output/sensitivity_tornado.csv
+# â†’ output/hcp_impact_scenarios.csv
+# â†’ output/figures/scenario_report_p1_definitions.png ... p5_hcp_policy.png
+# â†’ output/figures/scenario_report_5pages.pdf
 ```
 
-The hybrid fits an additive ETS model to the Botswana food-inflation target at
-each forecast origin, then uses an SVR to correct the ETS residual with
-origin-available lagged signals. It validates January--December 2023 from a
-December 2022 origin and fits residual corrections using outcomes through December 2023 before making the 2024
-forecast. It never uses 2024 observations or assumes future exogenous values.
+**Scenarios simulated:**
+| Scenario | Shocks | Basis |
+|----------|--------|-------|
+| **Strait of Hormuz Closure** (mandatory) | BDI -30%, Brent +55% (via WB_Urea_yoy), FAO +18% (via WB_Maize_yoy) | 1990 Gulf War, 2019 Abqaiq, Ukraine war pass-through |
+| **SA Port Collapse + El Niño** (self-designed) | BDI -40%, ZAF_FAO_CP_23014 +40%, WB_Maize_yoy +25%, WB_Wheat_yoy +20%, WB_Palm_oil_yoy +15% | Durban floods 2022, SA food inflation peak 2023, El Niño 2023/24 |
 
-`ZAF_FAO_CP_23013` is the included South African food CPI index. To add the
-requested exchange-rate signal, place a vintage-locked
-`data/external/bwp_zar_monthly.csv` in the project with `Date` and one numeric
-monthly BWP/ZAR column; the loader will include its 1-, 2-, and 12-month lags.
+**Sensitivity:** ±10%/±20% on each shock variable (tornado table in `sensitivity_tornado.csv`).
 
----
+**HCP Translation:** Peak Δfood inflation → Namibia spillover (β=0.608*, p=0.024) → stunting (0.4pp per 1pp food infl, Ruel et al. 2021) → children affected (Botswana U5 pop ≈ 200k). 
 
 ## Project Structure
 
 ```
 botswana-food-inflation-forecasting/
-â”œâ”€â”€ data/
-â”‚   â”œâ”€â”€ raw/                    # 5 competition CSV files (vintage-locked)
-â”‚   â””â”€â”€ external/
-â”‚       â””â”€â”€ world_bank_pink_sheet_2023-12-04.xlsx   # Archived World Bank snapshot
-â”œâ”€â”€ src/
-â”‚   â”œâ”€â”€ __init__.py
-â”‚   â”œâ”€â”€ data.py                 # Feature pipeline: merge, engineer, vintage-lock
-â”‚   â””â”€â”€ models.py               # SARIMA helpers, LSTMDirect, metrics
-â”œâ”€â”€ tests/
-â”‚   â””â”€â”€ test_pipeline.py        # Data contract, submission contract, lookback tests
-â”œâ”€â”€ output/
-â”‚   â”œâ”€â”€ predictions.csv         # Official 12-row submission (SARIMA)
-â”‚   â”œâ”€â”€ sarima_results.json     # SARIMA backtest metrics
-â”‚   â”œâ”€â”€ sarima_backtests.csv    # 7-year backtest detail
-â”‚   â”œâ”€â”€ lstm_predictions.csv    # LSTM 2024 candidate
-â”‚   â”œâ”€â”€ lstm_results.json       # LSTM validation metrics
-â”‚   â”œâ”€â”€ model_validation_2023.csv
-â”‚   â”œâ”€â”€ model_forecasts.csv
-â”‚   â”œâ”€â”€ results.json            # Side-by-side comparison + HCP linkage
-â”‚   â”œâ”€â”€ figures/
-â”‚   â”‚   â”œâ”€â”€ comparison_2023_models.png
-â”‚   â”‚   â”œâ”€â”€ residual_diagnostics.png
-â”‚   â”‚   â”œâ”€â”€ forecast_2024.png
-â”‚   â”‚   â””â”€â”€ hcp_comovement.png
-â”‚   â”œâ”€â”€ pdf/
-â”‚   â”‚   â””â”€â”€ hcp_visualisations.pdf
-â”‚   â””â”€â”€ documents/
-â”‚       â”œâ”€â”€ feature_engineering_report_4_pages.docx
-â”‚       â”œâ”€â”€ model_comparison_report_final_5_pages.docx
-â”‚       â””â”€â”€ hcp_linkage_memo.docx
-â”œâ”€â”€ train_sarima.py             # Standalone SARIMA training + 7-yr backtest
-â”œâ”€â”€ train_lstm.py               # Standalone LSTM training + 2023 validation
-â”œâ”€â”€ run_pipeline.py             # Side-by-side comparison + figures
-â”œâ”€â”€ requirements.txt
-â”œâ”€â”€ DATA_SOURCES.md             # 5 raw + 1 external, SHA-256, vintage log
-â”œâ”€â”€ findings.md                 # Phase 1 RMSE results & insights
-â”œâ”€â”€ plan.md                     # 4-phase hackathon plan (RMSE targets)
-â”œâ”€â”€ policy_issue_body.md        # Policy narrative template
-â”œâ”€â”€ .github/
-â”‚   â”œâ”€â”€ workflows/ci.yml        # CI: lint, type-check, pytest
-â”‚   â””â”€â”€ pull_request_template.md
-â””â”€â”€ misc/
-    â”œâ”€â”€ changes.md              # Changelog
-    â””â”€â”€ pointer.md              # Quick navigation
+data/
+raw/                    # 5 competition CSV files (vintage-locked)
+external/
+world_bank_pink_sheet_2023-12-04.xlsx   # Archived World Bank snapshot
+src/
+__init__.py
+data.py                 # Feature pipeline: merge, engineer, vintage-lock
+models.py               # SARIMA helpers, LSTMDirect, metrics
+tests/
+test_pipeline.py        # Data contract, submission contract, lookback tests
+output/
+predictions.csv         # Official 12-row submission (SARIMA)
+sarima_results.json     # SARIMA backtest metrics
+sarima_backtests.csv    # 7-year backtest detail
+lstm_predictions.csv    # LSTM 2024 candidate
+lstm_results.json       # LSTM validation metrics
+model_validation_2023.csv
+model_forecasts.csv
+results.json            # Side-by-side comparison + HCP linkage
+figures/
+comparison_2023_models.png
+residual_diagnostics.png
+forecast_2024.png
+hcp_comovement.png
+pdf/
+hcp_visualisations.pdf
+documents/
+feature_engineering_report_4_pages.docx
+model_comparison_report_final_5_pages.docx
+hcp_linkage_memo.docx
+train_sarima.py             # Standalone SARIMA training + 7-yr backtest
+train_lstm.py               # Standalone LSTM training + 2023 validation
+run_pipeline.py             # Side-by-side comparison + figures
+requirements.txt
+DATA_SOURCES.md             # 5 raw + 1 external, SHA-256, vintage log
+findings.md                 # Phase 1 RMSE results & insights
+plan.md                     # 4-phase hackathon plan (RMSE targets)
+policy_issue_body.md        # Policy narrative template
+.github/
+workflows/ci.yml        # CI: lint, type-check, pytest
+pull_request_template.md
+misc/
+changes.md              # Changelog
+pointer.md              # Quick navigation
 ```
 
 ---
@@ -173,9 +174,10 @@ All inputs are **vintage-locked** to the competition snapshot (no 2024 data used
 |--------|---------|-------------|
 | `train_sarima.py` | Standalone SARIMA + 7-yr backtest | `predictions.csv`, `sarima_results.json`, `sarima_backtests.csv` |
 | `train_lstm.py` | Standalone LSTM + inner CV + 2023 validation | `lstm_predictions.csv`, `lstm_results.json` |
-| `run_pipeline.py` | Side-by-side comparison + figures | `model_validation_2023.csv`, `model_forecasts.csv`, `results.json`, `figures/*.png` |
+| `run_pipeline.py` | Side-by-side comparison + **scenario analysis** | `model_validation_2023.csv`, `model_forecasts.csv`, `results.json`, `figures/*.png`, **scenario CSVs + PDF report** |
 | `src/data.py` | `load_monthly_features()`, `make_direct_windows()` | Feature matrix, vintage checks |
-| `src/models.py` | `metrics()`, `SmallLSTM`, `LSTMDirect` | Model classes, evaluation |
+| `src/models.py` | `metrics()`, `SmallLSTM`, `LSTMDirect`, `SARIMAXExogenous` | Model classes, evaluation |
+| `src/scenarios.py` | `run_all_scenarios()`, shock simulation, HCP translation | Scenario engine, sensitivity, policy mapping |
 
 ---
 
@@ -211,9 +213,20 @@ pytest tests/test_pipeline.py   # Specific file
 | `output/model_validation_2023.csv` | 2023 actual vs SARIMA vs LSTM (monthly) |
 | `output/model_forecasts.csv` | 2024 SARIMA vs LSTM (monthly) |
 | `output/figures/comparison_2023_models.png` | Held-out 2023: actual + both forecasts |
-| `output/figures/residual_diagnostics.png` | Residuals + ACF (2Ã—2) |
+| `output/figures/residual_diagnostics.png` | Residuals + ACF (2×2) |
 | `output/figures/forecast_2024.png` | 2024 blind forecasts |
 | `output/figures/hcp_comovement.png` | Regional food-inflation co-movement |
+
+### Scenario Analysis (Phase 2)
+| File | Description |
+|------|-------------|
+| `output/scenario_hormuz.csv` | Hormuz closure: 12-mo forecast with 80%/95% PIs (both models) |
+| `output/scenario_sa_el_nino.csv` | SA Port + El Niño: 12-mo forecast with 80%/95% PIs (both models) |
+| `output/scenario_baseline.csv` | No-shock baseline for both models |
+| `output/sensitivity_tornado.csv` | ±10%/±20% shock sensitivity (32 rows) |
+| `output/hcp_impact_scenarios.csv` | Δinflation → Namibia spillover → stunting → children affected |
+| `output/figures/scenario_report_5pages.pdf` | 5-page report: definitions, Hormuz, SA/El Niño, tornado, HCP+policy |
+| `output/figures/scenario_report_p1_definitions.png` ... `p5_hcp_policy.png` | Individual report pages |
 
 ### Reports & Documents
 | File | Description |
