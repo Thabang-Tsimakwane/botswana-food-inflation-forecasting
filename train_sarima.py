@@ -20,6 +20,14 @@ frame = load_monthly_features(ROOT / "data" / "raw")
 
 
 def forecast(origin):
+    """Generate 12-step forecast from a given origin date.
+    
+    Args:
+        origin: Forecast origin timestamp (last observed month).
+        
+    Returns:
+        Array of 12 monthly YoY inflation forecasts (%).
+    """
     index = frame.loc[:origin, "FAO_23013"].dropna()
     prior = index.iloc[-12:].to_numpy()
     with warnings.catch_warnings():
@@ -30,6 +38,7 @@ def forecast(origin):
     return 100 * (np.asarray(fit.forecast(12)) / prior - 1)
 
 
+# --- 7-year backtest (2017-2023) ---
 rows = []
 for year in range(2017, 2024):
     prediction = forecast(pd.Timestamp(f"{year-1}-12-01"))
@@ -37,10 +46,13 @@ for year in range(2017, 2024):
     rows.append({"forecast_year": year, **metrics(actual, prediction)})
 backtests = pd.DataFrame(rows)
 backtests.to_csv(OUT / "sarima_backtests.csv", index=False)
+
+# --- Official 2024 submission forecast ---
 future = forecast(pd.Timestamp("2023-12-01"))
 dates = pd.date_range("2024-01-01", periods=12, freq="MS").strftime("%Y-%m")
 pd.DataFrame({"year_month": dates, "forecast": future}).to_csv(
     OUT / "predictions.csv", index=False)
+
 result = {
     "selected_model": "index_sarima",
     "protocol": "Seven non-overlapping January-December forecast years; no target crosses its origin.",

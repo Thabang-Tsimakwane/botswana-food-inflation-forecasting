@@ -1,0 +1,16 @@
+{
+  "model": "lstm",
+  "role": "deep_learning_candidate",
+  "official_submission_unchanged": "output/predictions.csv",
+  "lookback": 24,
+  "horizon": 12,
+  "hidden_units": 24,
+  "dropout": 0.3,
+  "selected_epochs": 81,
+  "validation_year": 2023,
+  "validation_metrics": {
+    "rmse": 4.11152641139385,
+    "mae": 3.24132980746934,
+    "smape": 29.667149311739333
+  }
+}

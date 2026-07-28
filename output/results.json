@@ -1,9 +1,9 @@
 {
   "model_pair": {
-    "classical": "index_sarima",
+    "classical": "sarimax_exogenous",
     "deep_learning": "lstm"
   },
-  "submitted_model": "index_sarima",
+  "submitted_model": "sarimax_exogenous",
   "training_samples": 217,
   "validation_samples": 13,
   "lookback": 24,
@@ -27,41 +27,66 @@
     "ZWE_FAO_CP_23014",
     "WB_Maize",
     "WB_Sorghum",
+    "WB_Rice_Thai_5%",
     "WB_Wheat_US_SRW",
     "WB_Palm_oil",
     "WB_Soybeans",
     "WB_Sugar_world",
     "WB_DAP",
+    "WB_Urea",
     "WB_Potassium_chloride_",
     "WB_Maize_yoy",
     "WB_Sorghum_yoy",
+    "WB_Rice_Thai_5%_yoy",
     "WB_Wheat_US_SRW_yoy",
     "WB_Palm_oil_yoy",
     "WB_Soybeans_yoy",
     "WB_Sugar_world_yoy",
     "WB_DAP_yoy",
+    "WB_Urea_yoy",
     "WB_Potassium_chloride__yoy",
+    "WB_Wheat_yoy",
+    "WB_Rice_yoy",
     "import_ban"
   ],
   "scores_2023": {
-    "index_sarima": {
-      "rmse": 0.38078527530533535,
-      "mae": 0.3013844274821666,
-      "smape": 2.9200790415265407
+    "sarimax_exogenous": {
+      "rmse": 1.5092362155559085,
+      "mae": 1.2309290694497965,
+      "smape": 12.641275308938521
     },
     "lstm": {
-      "rmse": 0.9959319009215134,
-      "mae": 0.8085853030731421,
-      "smape": 7.866860901765999
+      "rmse": 4.11152641139385,
+      "mae": 3.24132980746934,
+      "smape": 29.667149311739333
     }
+  },
+  "sarimax_selection": {
+    "order": [
+      1,
+      1,
+      1
+    ],
+    "seasonal_order": [
+      0,
+      1,
+      1,
+      12
+    ],
+    "features": [
+      "BDI_mean",
+      "Brent_USD_per_barrel",
+      "policy_rate"
+    ],
+    "val_rmse": 7.795407687156198
   },
   "lstm_target": "12-step log growth of FAO index 23013, converted exactly to item 23014",
   "lstm_validation": {
-    "rmse": 4.953862897969354,
-    "mae": 3.8652898198514096,
-    "smape": 37.319291216965475
+    "rmse": 3.6824133963298,
+    "mae": 2.930551879339979,
+    "smape": 28.27517781852619
   },
-  "lstm_epochs": 104,
+  "lstm_epochs": 81,
   "hcp": {
     "r_squared": 0.515535694001817,
     "coefficients": {
@@ -88,24 +113,5 @@
       "ZAF_FAO_CP_23014": 0.0003925049764523742,
       "ZWE_FAO_CP_23014": 0.2815534330087315
     }
-  },
-  "sarimax_selection": {
-    "order": [
-      1,
-      1,
-      1
-    ],
-    "seasonal_order": [
-      0,
-      1,
-      1,
-      12
-    ],
-    "features": [
-      "BDI_mean",
-      "Brent_USD_per_barrel",
-      "policy_rate"
-    ],
-    "val_rmse": 7.795982002009017
   }
 }

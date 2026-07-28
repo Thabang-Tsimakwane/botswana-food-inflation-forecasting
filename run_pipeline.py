@@ -16,6 +16,7 @@ import pandas as pd
 from statsmodels.api import OLS, add_constant
 from statsmodels.graphics.tsaplots import plot_acf
 from statsmodels.tsa.stattools import grangercausalitytests
+from statsmodels.tsa.statespace.sarimax import SARIMAX
 
 from src.data import load_monthly_features, make_direct_windows, TARGET
 from src.models import LSTMDirect, SARIMAXExogenous, metrics
@@ -71,18 +72,16 @@ def select_sarimax() -> tuple[
     subsets = {
         "shipping_level": ("BDI_mean",),
         "core": ("BDI_mean", "Brent_USD_per_barrel", "policy_rate"),
-        "commodities": commodities,
         "core_food": (
             "BDI_mean", "Brent_USD_per_barrel", "policy_rate",
             "WB_Maize_yoy", "WB_Wheat_yoy", "WB_Rice_yoy",
             "WB_Palm_oil_yoy", "WB_Soybeans_yoy",
         ),
-        "shipping_food": shipping + commodities,
         "all_drivers": tuple(IMPORT_COST_FEATURES),
     }
-    orders = ((0, 1, 1), (1, 1, 0), (1, 1, 1))
-    seasonal_orders = ((0, 1, 1, 12), (1, 1, 0, 12), (1, 1, 1, 12))
-    origins_grid = (pd.Timestamp("2020-12-01"), pd.Timestamp("2021-12-01"))
+    orders = ((0, 1, 1), (1, 1, 1))
+    seasonal_orders = ((0, 1, 1, 12),)
+    origins_grid = (pd.Timestamp("2020-12-01"),)
     rows: list[dict[str, object]] = []
     for subset_name, columns in subsets.items():
         for order in orders:

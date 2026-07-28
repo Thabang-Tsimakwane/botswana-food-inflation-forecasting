@@ -1,0 +1,9 @@
+subset,order,seasonal_order,validation_rmse,features
+core_food,"(0, 1, 1)","(0, 1, 1, 12)",5.012444240345952,BDI_mean|Brent_USD_per_barrel|policy_rate|WB_Maize_yoy|WB_Wheat_yoy|WB_Rice_yoy|WB_Palm_oil_yoy|WB_Soybeans_yoy
+shipping_level,"(0, 1, 1)","(0, 1, 1, 12)",5.019503220995904,BDI_mean
+all_drivers,"(0, 1, 1)","(0, 1, 1, 12)",5.0403779893068466,BDI_mean|BDI_std|BDI_range|BDI_extreme_days|BDI_momentum_3m|Brent_USD_per_barrel|policy_rate|WB_Maize_yoy|WB_Wheat_yoy|WB_Rice_yoy|WB_Palm_oil_yoy|WB_Soybeans_yoy
+core,"(0, 1, 1)","(0, 1, 1, 12)",5.0463209711513395,BDI_mean|Brent_USD_per_barrel|policy_rate
+core_food,"(1, 1, 1)","(0, 1, 1, 12)",5.1143670334176825,BDI_mean|Brent_USD_per_barrel|policy_rate|WB_Maize_yoy|WB_Wheat_yoy|WB_Rice_yoy|WB_Palm_oil_yoy|WB_Soybeans_yoy
+all_drivers,"(1, 1, 1)","(0, 1, 1, 12)",5.11452904972408,BDI_mean|BDI_std|BDI_range|BDI_extreme_days|BDI_momentum_3m|Brent_USD_per_barrel|policy_rate|WB_Maize_yoy|WB_Wheat_yoy|WB_Rice_yoy|WB_Palm_oil_yoy|WB_Soybeans_yoy
+core,"(1, 1, 1)","(0, 1, 1, 12)",5.121197353522407,BDI_mean|Brent_USD_per_barrel|policy_rate
+shipping_level,"(1, 1, 1)","(0, 1, 1, 12)",5.16546027967331,BDI_mean

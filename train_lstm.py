@@ -1,5 +1,4 @@
 """Train and evaluate the declared standalone deep-learning LSTM model.
-
 """
 
 from pathlib import Path
@@ -19,7 +18,15 @@ HORIZON = 12
 
 
 def aligned_index_targets(frame, origins):
-    """Build leakage-safe future index growth and known YoY denominators."""
+    """Build leakage-safe future index growth and known YoY denominators.
+    
+    Args:
+        frame: Feature matrix with FAO_23013 index column.
+        origins: Array of forecast origin timestamps.
+        
+    Returns:
+        Tuple of (index_values, log_growth_targets, prior_12m_index, last_index).
+    """
     index = frame["FAO_23013"].to_numpy(float)
     future_index, prior_index, last_index = [], [], []
     for origin in origins:
@@ -35,12 +42,22 @@ def aligned_index_targets(frame, origins):
 
 
 def growth_to_inflation(growth, last_index, prior_index):
-    """Convert predicted index growth to the required YoY inflation target."""
+    """Convert predicted index growth to the required YoY inflation target.
+    
+    Args:
+        growth: Predicted log-growth of index over horizon.
+        last_index: Index value at forecast origin.
+        prior_index: Index values 12 months prior to each horizon step.
+        
+    Returns:
+        YoY inflation forecasts (%) matching FAO_23014 definition.
+    """
     predicted_index = last_index[:, None] * np.exp(growth)
     return 100 * (predicted_index / prior_index - 1)
 
 
 def main():
+    """Main training and evaluation pipeline."""
     OUTPUT.mkdir(parents=True, exist_ok=True)
     frame = load_monthly_features(ROOT / "data" / "raw")
     windows, actual_inflation, origins = make_direct_windows(
@@ -50,7 +67,8 @@ def main():
         frame, origins
     )
 
-    # Select the epoch count using only the earlier chronological period.
+    # --- Inner CV: select epoch count on early chronological period ---
+    # Train <= 2017, Validate 2018-2020 (no future leakage)
     inner_train = origins <= pd.Timestamp("2017-12-01")
     inner_validation = (
         (origins >= pd.Timestamp("2018-01-01"))
@@ -65,11 +83,13 @@ def main():
         patience=35,
     )
 
-    # The held-out 2023 forecast uses training origins no later than 2020.
+    # --- Refit on full training period (<=2020) with selected epochs ---
     training = origins <= pd.Timestamp("2020-12-01")
     model = LSTMDirect(windows.shape[-1]).fit_fixed(
         windows[training], growth_target[training], selector.epochs_trained
     )
+    
+    # --- 2023 held-out validation (origin Dec 2022) ---
     validation_row = np.where(origins == pd.Timestamp("2022-12-01"))[0][0]
     validation_growth = model.predict(windows[validation_row : validation_row + 1])
     validation_forecast = growth_to_inflation(
@@ -81,7 +101,7 @@ def main():
         actual_inflation[validation_row], validation_forecast
     )
 
-    # Produce the blind 2024 candidate from the final observed 24-month window.
+    # --- Blind 2024 forecast from final observed window ---
     future_window = frame.to_numpy(dtype=np.float32)[None, -LOOKBACK:]
     future_growth = model.predict(future_window)[0]
     future_index = index[-1] * np.exp(future_growth)
