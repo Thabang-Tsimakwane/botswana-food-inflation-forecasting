@@ -1,0 +1,111 @@
+{
+  "model_pair": {
+    "classical": "index_sarima",
+    "deep_learning": "lstm"
+  },
+  "submitted_model": "index_sarima",
+  "training_samples": 217,
+  "validation_samples": 13,
+  "lookback": 24,
+  "horizon": 12,
+  "features": [
+    "BDI_mean",
+    "BDI_std",
+    "BDI_extreme_days",
+    "BDI_cv",
+    "BDI_range",
+    "BDI_month_return",
+    "BDI_momentum_3m",
+    "Brent_USD_per_barrel",
+    "policy_rate",
+    "FAO_23012",
+    "FAO_23013",
+    "FAO_23014",
+    "KEN_FAO_CP_23014",
+    "NAM_FAO_CP_23014",
+    "ZAF_FAO_CP_23014",
+    "ZWE_FAO_CP_23014",
+    "WB_Maize",
+    "WB_Sorghum",
+    "WB_Wheat_US_SRW",
+    "WB_Palm_oil",
+    "WB_Soybeans",
+    "WB_Sugar_world",
+    "WB_DAP",
+    "WB_Potassium_chloride_",
+    "WB_Maize_yoy",
+    "WB_Sorghum_yoy",
+    "WB_Wheat_US_SRW_yoy",
+    "WB_Palm_oil_yoy",
+    "WB_Soybeans_yoy",
+    "WB_Sugar_world_yoy",
+    "WB_DAP_yoy",
+    "WB_Potassium_chloride__yoy",
+    "import_ban"
+  ],
+  "scores_2023": {
+    "index_sarima": {
+      "rmse": 0.38078527530533535,
+      "mae": 0.3013844274821666,
+      "smape": 2.9200790415265407
+    },
+    "lstm": {
+      "rmse": 0.9959319009215134,
+      "mae": 0.8085853030731421,
+      "smape": 7.866860901765999
+    }
+  },
+  "lstm_target": "12-step log growth of FAO index 23013, converted exactly to item 23014",
+  "lstm_validation": {
+    "rmse": 4.953862897969354,
+    "mae": 3.8652898198514096,
+    "smape": 37.319291216965475
+  },
+  "lstm_epochs": 104,
+  "hcp": {
+    "r_squared": 0.515535694001817,
+    "coefficients": {
+      "KEN_FAO_CP_23014": {
+        "coef": 0.2610248774204927,
+        "pvalue": 0.001171937465738855
+      },
+      "NAM_FAO_CP_23014": {
+        "coef": 0.608211752269738,
+        "pvalue": 0.024291492684866915
+      },
+      "ZAF_FAO_CP_23014": {
+        "coef": 0.1678602374092429,
+        "pvalue": 0.5118076882695903
+      },
+      "ZWE_FAO_CP_23014": {
+        "coef": 0.00010021651881503292,
+        "pvalue": 0.9577072742739656
+      }
+    },
+    "granger_pvalues": {
+      "KEN_FAO_CP_23014": 0.5279593330447432,
+      "NAM_FAO_CP_23014": 0.04548358303466466,
+      "ZAF_FAO_CP_23014": 0.0003925049764523742,
+      "ZWE_FAO_CP_23014": 0.2815534330087315
+    }
+  },
+  "sarimax_selection": {
+    "order": [
+      1,
+      1,
+      1
+    ],
+    "seasonal_order": [
+      0,
+      1,
+      1,
+      12
+    ],
+    "features": [
+      "BDI_mean",
+      "Brent_USD_per_barrel",
+      "policy_rate"
+    ],
+    "val_rmse": 7.795982002009017
+  }
+}
