@@ -18,7 +18,7 @@ from statsmodels.tsa.statespace.sarimax import SARIMAX
 from statsmodels.tsa.stattools import grangercausalitytests
 
 from src.data import load_monthly_features, make_direct_windows, TARGET
-from src.models import LSTMDirect, metrics
+from src.models import LSTMDirect, SARIMAXExogenous, metrics
 
 ROOT = Path(__file__).parent
 OUT, FIG = ROOT / "output", ROOT / "output" / "figures"
@@ -144,6 +144,36 @@ ax.set(title="Regional food-inflation co-movement",
 ax.legend(); fig.tight_layout(); fig.savefig(FIG / "hcp_comovement.png", dpi=180)
 plt.close(fig)
 
+
+# SARIMAX model selection for scenario analysis
+core_exog = ["BDI_mean", "Brent_USD_per_barrel", "policy_rate"]
+best_config = None
+best_rmse = float("inf")
+target = frame["FAO_23013"].dropna()
+
+for exog_cols in [("BDI_mean",), ("BDI_mean", "Brent_USD_per_barrel"), core_exog]:
+    exog = frame.loc[target.index, list(exog_cols)]
+    val_origin = pd.Timestamp("2022-12-01")
+    val_end = frame.index.get_loc(val_origin) + 1
+    train_target = target.iloc[:val_end - 12]
+    train_exog = exog.iloc[:val_end - 12]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        fit = SARIMAX(train_target, exog=train_exog, order=(1, 1, 1),
+                      seasonal_order=(0, 1, 1, 12),
+                      enforce_stationarity=False,
+                      enforce_invertibility=False).fit(disp=False, maxiter=200)
+    val_exog = exog.iloc[val_end - 12:val_end]
+    val_pred = fit.forecast(12, exog=val_exog)
+    prior = train_target.iloc[-12:].to_numpy()
+    val_inflation = 100 * (val_pred / prior - 1)
+    val_actual = frame.loc[pd.Timestamp("2023-01-01"):pd.Timestamp("2023-12-01"), TARGET].to_numpy()
+    rmse = metrics(val_actual, val_inflation)["rmse"]
+    if rmse < best_rmse:
+        best_rmse = rmse
+        best_config = {"order": (1, 1, 1), "seasonal_order": (0, 1, 1, 12), "features": list(exog_cols), "val_rmse": rmse}
+
+
 result = {
     "model_pair": {"classical": "index_sarima", "deep_learning": "lstm"},
     "submitted_model": "index_sarima",
@@ -154,6 +184,11 @@ result = {
     "lstm_target": "12-step log growth of FAO index 23013, converted exactly to item 23014",
     "lstm_validation": metrics(y[val], lstm_val),
     "lstm_epochs": lstm.epochs_trained, "hcp": hcp,
+    "sarimax_selection": best_config,
 }
 (OUT / "results.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
 print(json.dumps(result, indent=2))
+
+# --- Phase 2 Scenario Analysis ---
+from src.scenarios import run_all_scenarios
+scenario_results = run_all_scenarios(OUT)

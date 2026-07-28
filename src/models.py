@@ -60,3 +60,47 @@ class LSTMDirect:
         self.net.eval()
         with torch.no_grad(): p=self.net(torch.from_numpy(self._sx(x))).numpy()
         return self.y_scaler.inverse_transform(p)
+
+
+class SARIMAXExogenous:
+    """SARIMAX model with exogenous variables for scenario analysis."""
+
+    def __init__(self, order, seasonal_order, exog_columns):
+        self.order = order
+        self.seasonal_order = seasonal_order
+        self.exog_columns = exog_columns
+        self.result = None
+        self.target_series = None
+
+    def fit(self, target: pd.Series, exog: pd.DataFrame):
+        """Fit SARIMAX model with exogenous variables."""
+        import warnings
+        from statsmodels.tsa.statespace.sarimax import SARIMAX
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            model = SARIMAX(
+                target,
+                exog=exog,
+                order=self.order,
+                seasonal_order=self.seasonal_order,
+                enforce_stationarity=False,
+                enforce_invertibility=False,
+            )
+            self.result = model.fit(disp=False, maxiter=200)
+        self.target_series = target
+        return self
+
+    def forecast_last_known(self, horizon: int = 12) -> np.ndarray:
+        """Forecast using the last known exogenous values."""
+        if self.result is None:
+            raise ValueError("Model must be fitted first")
+        last_exog = self.result.model.exog[-1:].repeat(horizon, axis=0)
+        fc = self.result.get_forecast(horizon, exog=last_exog)
+        return fc.predicted_mean.values
+
+    def forecast_with_exog(self, future_exog: pd.DataFrame, horizon: int = 12) -> np.ndarray:
+        """Forecast with specified future exogenous values."""
+        if self.result is None:
+            raise ValueError("Model must be fitted first")
+        fc = self.result.get_forecast(horizon, exog=future_exog)
+        return fc.predicted_mean.values

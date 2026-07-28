@@ -1,4 +1,4 @@
-from pathlib import Path
+﻿from pathlib import Path
 import numpy as np
 import pandas as pd
 
@@ -52,11 +52,22 @@ def load_monthly_features(data_dir: Path):
         ext = ext.set_index("Date").sort_index()
         selected = ["Maize", "Sorghum", "Rice, Thai 5%", "Wheat, US SRW", "Palm oil",
                     "Soybeans", "Sugar, world", "DAP", "Urea", "Potassium chloride **"]
-        ext = ext[[c for c in selected if c in ext]].replace("…", np.nan).apply(pd.to_numeric, errors="coerce")
+        ext = ext[[c for c in selected if c in ext]].replace("â€¦", np.nan).apply(pd.to_numeric, errors="coerce")
         ext.columns = ["WB_" + c.replace(" ", "_").replace(",", "").replace("*", "") for c in ext]
         ext = pd.concat([ext, ext.pct_change(12, fill_method=None).add_suffix("_yoy") * 100], axis=1)
         frame = frame.join(ext, how="left")
     frame = frame.sort_index().loc["2001-01-01":"2023-12-01"].ffill().dropna()
+    # tracker if a more granular event history becomes available.
+    frame["import_ban"] = ((frame.index >= "2022-01-01") & (frame.index <= "2023-12-01")).astype(float)
+    currency = external_dir / "bwp_zar_monthly.csv"
+    if currency.exists():
+        rates = _month(pd.read_csv(currency)).set_index("year_month")
+        value_column = next((c for c in rates if c not in {"Date", "year_month"}), None)
+        if value_column is None:
+            raise ValueError("bwp_zar_monthly.csv must contain a numeric rate column")
+        frame["BWP_ZAR"] = pd.to_numeric(rates[value_column], errors="raise").reindex(frame.index).ffill()
+        if frame["BWP_ZAR"].isna().any():
+            raise ValueError("BWP/ZAR data must cover the model period")
     if frame.index.max() != pd.Timestamp("2023-12-01") or TARGET not in frame:
         raise ValueError("Input coverage or target is invalid")
     return frame
